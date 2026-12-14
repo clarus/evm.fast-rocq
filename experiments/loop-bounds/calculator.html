@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block budget · evm.fast Rocq</title>
+<style>
+:root{color-scheme:light;--ink:#142e43;--gray:#465f72;--line:#c7d7de;--teal:#00766f;--blue:#325b97;--orange:#994416}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.53 system-ui,sans-serif;background:#f8fbfb}
+main{width:min(1120px,93%);margin:0 auto 52px}
+nav,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--line);font-size:.89rem}
+nav b{margin-right:auto;letter-spacing:.03em}
+a{color:var(--teal);font-weight:600;text-underline-offset:3px}
+h1{font-size:clamp(2rem,4vw,2.95rem);letter-spacing:-.04em;line-height:1.13;margin:28px 0 10px}
+h2{font-size:1.1rem;margin:0}
+p{margin:6px 0 15px;color:var(--gray);max-width:89ch}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 17px}
+input,button{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:7px;background:white;padding:8px 13px;font-size:.88rem;cursor:pointer;font-weight:650}
+button:disabled{opacity:.55;cursor:default}
+button:hover{background:#e5f3f2}
+button:first-child{background:var(--teal);border-color:var(--teal);color:white}
+:focus-visible{outline:3px solid #558dc3;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.panel{padding:clamp(15px,2.3vw,26px);border:1px solid var(--line);background:white;border-radius:12px;min-width:0}
+label{font-weight:650}
+.heading{justify-content:space-between}
+.heading span{font-size:.83rem;color:var(--gray)}
+input[type=text]{font:clamp(.79rem,1.42vw,1.06rem)/1.4 ui-monospace,monospace;width:100%;margin-top:7px;padding:10px;border:1px solid #9db1bd;border-radius:6px}
+input[type=range]{width:100%;accent-color:var(--teal);margin:12px 0 3px}
+input[aria-invalid=true]{border:2px solid var(--orange)}
+.edges{display:flex;justify-content:space-between;color:var(--gray);font-size:.76rem;margin:0 0 16px}
+.small{font-size:.86rem}
+svg{display:block;width:100%;height:auto;margin:8px 0}
+svg text{fill:var(--gray);font:13px system-ui,sans-serif}
+.output{margin:18px 0;background:#e4f3f0;padding:20px;border-radius:10px;border-left:5px solid var(--teal)}
+.output[data-kind=high],.output[data-kind=error]{background:#fff1e7;border-color:var(--orange)}
+.output p{margin:5px 0 0;max-width:none;overflow-wrap:anywhere}
+.number{display:block;font:600 clamp(1.02rem,2.5vw,1.72rem)/1.43 ui-monospace,monospace;overflow-wrap:anywhere;letter-spacing:-.025em;margin:4px 0}
+code,output{overflow-wrap:anywhere}
+code{font-size:.92em;color:var(--ink)}
+.equation{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+#limit{display:block;font:600 .94rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#chartnote{min-height:1.5em;margin:0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}nav b{flex-basis:100%}input[type=text]{font-size:clamp(.72rem,3.2vw,1rem)}}
+</style>
+</head>
+<body>
+<main>
+<nav><b>evm.fast &nbsp; / &nbsp; Rocq study</b><a href="../pdf-reports/2026-12-14-loop-bounds.pdf">Paper</a><a href="results/residual.tsv">Loop charges</a><a href="proof/MixedLedger.v">Proof</a></nav>
+<h1>How much work fits below the reference?</h1>
+<p>Explore the two largest terms in the proposed ceiling. Every result is conditional. The frame-loop cap and the block-wide residual still need uniform proofs.</p>
+<div class="controls">
+<button id="paper">Paper values</button>
+<button id="best">Largest residual below Lean</button>
+<button id="over">One unit beyond</button>
+<button id="zero">Zero variable work</button>
+</div>
+<div class="grid">
+<section class="panel">
+<div class="heading"><label for="h">Large-loop visits · H</label><span>26,130 ticks per visit</span></div>
+<input id="h" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+<input type="range" min="0" max="200" id="hslider" aria-label="Large-loop visits as percentage of paper value">
+<div class="edges"><span>0</span><span>Paper</span><span>2 × paper</span></div>
+<div class="heading"><label for="r">Weighted residual · R</label><span>654 ticks per unit</span></div>
+<input id="r" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+<input type="range" min="0" max="200" id="rslider" aria-label="Residual as percentage of paper value">
+<div class="edges"><span>0</span><span>Paper</span><span>2 × paper</span></div>
+<h2>Largest affordable R at this H</h2>
+<output id="limit" for="h"></output>
+<p class="small">Enter whole numbers with optional thousands separators. Sliders run to twice the paper values. The maximum and one-unit buttons use the current H.</p>
+</section>
+<section class="panel">
+<h2>Allowance below the Lean reference</h2>
+<svg viewBox="0 0 400 286" role="img" aria-labelledby="charttitle chartdesc">
+<title id="charttitle">Large-loop visits versus residual</title>
+<desc id="chartdesc">The green triangle is below the reference. The point marks the current allowances. Calculations use exact integers.</desc>
+<path d="M56 19V231H380Z" fill="#daefeb"/>
+<path d="M56 72H380 M56 125H380 M56 178H380 M137 19V231 M218 19V231 M299 19V231" stroke="#dce6e8" fill="none"/>
+<path d="M56 19V231H380" fill="none" stroke="#526e7f"/>
+<path d="M56 19L380 231" stroke="#00766f" stroke-width="2.2"/>
+<text x="56" y="12">R</text>
+<text x="48" y="244" text-anchor="end">0</text>
+<text x="50" y="31" text-anchor="end" id="rtop"></text>
+<text x="382" y="249" text-anchor="end" id="htop"></text>
+<text x="218" y="278" text-anchor="middle">Large-loop visits H (10²⁵)</text>
+<text transform="translate(15 125) rotate(-90)" text-anchor="middle">Residual (10²⁷)</text>
+<text x="110" y="207" style="fill:#006b65">Below</text>
+<text x="295" y="65">Above</text>
+<path id="guides" stroke="#325b97" stroke-dasharray="3 4" fill="none"/>
+<circle id="point" r="6.6" fill="#325b97" stroke="white" stroke-width="2"/>
+</svg>
+<p id="chartnote" class="small">Use the exact result for points near the boundary.</p>
+</section>
+</div>
+<section class="output" id="result" aria-live="polite">
+<h2>Conditional K in RISC-V steps</h2>
+<output id="k" class="number" for="h r"></output>
+<p id="message"></p>
+</section>
+<h2>What stays fixed</h2>
+<p>Transaction turns T ≤ 11,440 are proved. The frame allowance F = 3,072,512,229,376 assumes at most 2²⁸ turns per reached frame loop. The source base B includes prepaid small-loop work. A point on this graph specifies allowances. It need not describe a realizable input.</p>
+<p class="equation">K = 5,072,256 × (B + 1,367,253 F + 233,505 T + 26,130 H + 654 R) + 5,186,101</p>
+<p>Source base B = <code id="base"></code> ticks. Lean reference K = <code id="lean"></code> steps. The comparison excludes verification minutes.</p>
+</main>
+<script>
+"use strict";
+const data = {"base":"2327074908565694137075924201","f":"3072512229376","t":"11440","h":"7545877695360164857153100","r":"615411835253694062620417023","lean":"4742878338226802743171638543342138896"};
+const get=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("en-US");
+const fixed=BigInt(data.base)+1367253n*BigInt(data.f)+233505n*BigInt(data.t);
+const reference=BigInt(data.lean);
+const space=(reference-5186101n-1n)/5072256n-fixed;
+const cap=h=>(space<26130n*h ? null : (space-26130n*h)/654n);
+get("base").textContent=fmt(BigInt(data.base));
+get("lean").textContent=fmt(reference);
+get("htop").textContent=(Number(space)/26130/1e25).toFixed(2);
+get("rtop").textContent=(Number(space)/654/1e27).toFixed(2);
+function value(id){
+  const field=get(id), raw=field.value.trim();
+  const valid=/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(raw) && raw.replaceAll(",","").length<=100;
+  field.setAttribute("aria-invalid",String(!valid));
+  return valid ? BigInt(raw.replaceAll(",","")) : null;
+}
+function draw(){
+  const h=value("h"), r=value("r"), budget=h===null ? null : cap(h);
+  for(const key of ["best","over"]) get(key).disabled=budget===null;
+  get("limit").textContent=h===null ? "—" : budget===null ? "H alone exceeds the threshold" : fmt(budget);
+  for(const [id,n] of [["h",h],["r",r]]){
+    const slider=get(id+"slider");
+    if(n!==null) slider.value=String(Number((100n*n+BigInt(data[id])/2n)/BigInt(data[id])));
+  }
+  const ok=h!==null && r!==null;
+  const inside=ok && 26130n*h<=space && 654n*r<=space;
+  for(const id of ["guides","point"])get(id).style.display=inside?"":"none";
+  get("chartnote").textContent=(!ok || inside) ? "Use the exact result for points near the boundary." : "This point lies outside the chart.";
+  if(!ok){
+    get("result").dataset.kind="error";
+    get("k").textContent="—";
+    get("message").textContent="Enter nonnegative whole numbers with at most 100 digits.";
+    return;
+  }
+  const k=5072256n*(fixed+26130n*h+654n*r)+5186101n;
+  const lower=k<reference, delta=lower?reference-k:k-reference;
+  get("k").textContent=fmt(k);
+  get("result").dataset.kind=lower?"low":"high";
+  get("message").textContent=k===reference?"Equal to the reference.":fmt(delta)+" steps "+(lower?"below":"above")+" the reference.";
+  if(inside){
+    const x=56+324*Number(26130n*h)/Number(space), y=231-212*Number(654n*r)/Number(space);
+    get("point").setAttribute("cx",x); get("point").setAttribute("cy",y);
+    get("point").setAttribute("fill",lower?"#325b97":"#994416");
+    get("guides").setAttribute("d","M56 "+y+"H"+x+"V231");
+  }
+}
+function setBoth(h,r){get("h").value=fmt(h);get("r").value=fmt(r);draw()}
+for(const id of ["h","r"]){
+  get(id).addEventListener("input",draw);
+  get(id+"slider").addEventListener("input",e=>{
+    get(id).value=fmt(BigInt(data[id])*BigInt(e.target.value)/100n);draw();
+  });
+}
+get("paper").onclick=()=>setBoth(BigInt(data.h),BigInt(data.r));
+get("zero").onclick=()=>setBoth(0n,0n);
+get("best").onclick=()=>{const h=value("h");setBoth(h,cap(h))};
+get("over").onclick=()=>{const h=value("h");setBoth(h,cap(h)+1n)};
+get("paper").click();
+</script>
+</body>
+</html>

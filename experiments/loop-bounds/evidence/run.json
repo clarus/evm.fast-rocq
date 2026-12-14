@@ -1,0 +1,72 @@
+{
+  "clock": {
+    "start_utc": "2026-12-14T15:48:47.629675+00:00",
+    "duration": 21600,
+    "excluded_utc": [
+      [
+        "2026-12-14T19:39:30+00:00",
+        "2026-12-14T19:48:00+00:00"
+      ],
+      [
+        "2026-12-14T20:07:47+00:00",
+        "2026-12-14T20:29:47+00:00"
+      ]
+    ],
+    "end_utc": "2026-12-14T22:19:17.629675+00:00"
+  },
+  "cgroup": {
+    "memory.max": 9499996160,
+    "memory.peak": 8071499776,
+    "memory.swap.max": 0,
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory.high": 9099997184,
+    "memory.swap.peak": 0
+  },
+  "comparators": {
+    "rocq": {
+      "url": "https://api.yukon.org/api/benchmarks/6d5b70a5-625e-4d9b-84ed-a6e0760ba928",
+      "score": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "captured_utc": "2026-12-14T15:47:26.828115+00:00",
+      "rechecked_utc": "2026-12-14T22:27:29.444285+00:00"
+    },
+    "lean": {
+      "url": "https://api.yukon.org/api/benchmarks/6233fccb-45f5-4d4f-a089-fa870a631b7e",
+      "score": "47428783382268027431716385433421388960927",
+      "captured_utc": "2026-12-14T15:47:27.449114+00:00",
+      "rechecked_utc": "2026-12-14T22:27:28.702286+00:00"
+    }
+  },
+  "pin": "fd1d3acc20516a573332e3872d4667f51494fb53",
+  "experiments_base": "06f2b5c8f3cc4becd746541cb2b8e124eabbc6ee",
+  "rocq": "9.3.0",
+  "ocaml": "5.5.2",
+  "dune": "3.24.2",
+  "sha256": {
+    "theories/Guest/Ast.v": "07b11e4e63fa98db3422b74ef3e77581d3cc28a707f31eb75024adf08dbae771",
+    "submission/rom.bin": "2ce35ede086b882d8ab68c4b1a1486919a5f4e475cffeaf43b0a85c59f78ce6d",
+    "theories/InitE/Challenge.v": "b8d4383bcb96fe0dc50333a535c929b02f71f6ac20414580da6e42c7e81cf361",
+    "experiments/bounds/sources.sha256": "65028344b9f166c3699cb0d48013403610c20479b242ded879c7579d52e0b431",
+    "experiments/record/sources.sha256": "9a6e799ff7b1d798bdf57bd4e938852f854b873572679dd1e446ef2a28575237",
+    "experiments/steps/results/hot_functions.csv": "ae56edb9656fc98caba77e2d4e53b6b937c773ffad85a3f2c983fc1a8d9bae70",
+    "theories/Guest/GasLimit.v": "b9078fb152730ecda5ba5911fee8e4d911de5fcac640ad87dbc29f66a4210131",
+    "theories/InitE/Observations.v": "0533d622492d8e13b48b55a68e9b5d68a49cf027f76a137875c43cedc027f28a",
+    "theories/InitE/SourceSemantics.v": "4aba5288f359e208a1f26035968cb06f2ff288558699eb820048cf0c67a701c5",
+    "source/stateless-pancaketh/Guest/guest-software.pp.pnk": "ecb1d09e01fe1cb5e945a6a4c00fcf510d62d278f5eabee9979c0d83a34fe3d9",
+    "experiments/steps/winners/overall_accepted.json": "0e9d23b48c569c07723a2509b1883a2bcaae9dbe1b072de0a5726858d2098540",
+    "experiments/steps/winners/overall_rejected.json": "dd140cc144465f4df60d5d6e7828a554f8b6d3a17498716ce3b448ae8dc17496",
+    "experiments/record/results/functions.tsv": "4ed2116d338a33a436a129d772cf3f4fbefe3105459b38cb480d34417e2f343f",
+    "experiments/record/results/weights.tsv": "dcfaa6762ef8ba0cb0c77c5c070f660beea046727405a83c14ce12e2974c4369",
+    "experiments/loop-bounds/sources.sha256": "ad8993c684b34b719feb72ff20a1e6322c433a45930fd147502de0fd06532479",
+    "experiments/working-notes/2026-12-14-loop-bounds.tsv": "f6366b88d2762ad0cb0bed7f58ce0cf0f86531e7f9e420910c02864ad6f4d5d9",
+    "experiments/loop-bounds/assumptions.in": "03365c52238c9ab1cd67526c1eb40e4f00a9fc91ea22040f2dadd7f8b575028f",
+    "experiments/loop-bounds/evidence/objects.tsv": "27573776990d3014a08a5c80558011f27f5dbc2058c7db98bdce2a66ee5ebdeb"
+  }
+}

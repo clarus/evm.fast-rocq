@@ -1,0 +1,26 @@
+From Candidate.VisitBounds Require Import Coverage Unconditional Euclidean HeapBound PoolAll TrimTurns PruneBound FillBound WitnessBound AccountMap RootInputs FinishAction HeavyClaim SmallResult CertificateChain MixedLedger EntryTarget Original.
+Print Assumptions Coverage.priced.
+Print Assumptions Unconditional.bounded.
+Print Assumptions Euclidean.division.
+Print Assumptions Euclidean.outer.
+Print Assumptions HeapBound.transactions.
+Print Assumptions PoolAll.heap_integrity.
+Print Assumptions TrimTurns.limit.
+Print Assumptions PruneBound.limit.
+Print Assumptions FillBound.limit.
+Print Assumptions WitnessBound.cost.
+Print Assumptions AccountMap.counted.
+Print Assumptions AccountMap.action_ok.
+Print Assumptions RootInputs.start.
+Print Assumptions FinishAction.checked.
+Print Assumptions HeavyClaim.large.
+Print Assumptions SmallResult.settle.
+Print Assumptions CertificateChain.target.
+Print Assumptions CertificateChain.lean.
+Print Assumptions CertificateChain.wide.
+Print Assumptions MixedLedger.threshold.
+Print Assumptions EntryTarget.pointwise.
+Print Assumptions EntryTarget.first_only.
+Print Assumptions EntryTarget.admissible.
+Print Assumptions Original.four.
+Quit.

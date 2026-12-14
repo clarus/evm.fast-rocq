@@ -1,0 +1,14 @@
+logs/
+scratch/
+checks/
+*.aux
+*.out
+*.log
+*.vo
+*.glob
+*.vok
+*.vos
+.lia.cache
+.nia.cache
+__pycache__/
+/report.pdf

@@ -1,0 +1,88 @@
+function	contract
+op_add	derived under shared rules
+op_addmod	derived under shared rules
+op_address	derived under shared rules
+op_and	derived under shared rules
+op_balance	derived under shared rules
+op_basefee	derived under shared rules
+op_blobbasefee	derived under shared rules
+op_blobhash	derived under shared rules
+op_blockhash	derived under shared rules
+op_byte	derived under shared rules
+op_call	open
+op_callcode	open
+op_calldatacopy	derived under shared rules
+op_calldataload	derived under shared rules
+op_calldatasize	derived under shared rules
+op_caller	derived under shared rules
+op_callvalue	derived under shared rules
+op_chainid	derived under shared rules
+op_clz	derived under shared rules
+op_codecopy	derived under shared rules
+op_codesize	derived under shared rules
+op_coinbase	derived under shared rules
+op_create	open
+op_create2	open
+op_delegatecall	open
+op_div	derived under shared rules
+op_dup	derived under shared rules
+op_dupn	derived under shared rules
+op_eq	derived under shared rules
+op_exchange	derived under shared rules
+op_exp	derived under shared rules
+op_extcodecopy	open
+op_extcodehash	derived under shared rules
+op_extcodesize	derived under shared rules
+op_gas	derived under shared rules
+op_gaslimit	derived under shared rules
+op_gasprice	derived under shared rules
+op_gt	derived under shared rules
+op_iszero	derived under shared rules
+op_jump	derived under shared rules
+op_jumpdest	derived under shared rules
+op_jumpi	derived under shared rules
+op_keccak	open
+op_log	open, argument 0..4
+op_lt	derived under shared rules
+op_mcopy	open
+op_mload	derived under shared rules
+op_mod	derived under shared rules
+op_msize	derived under shared rules
+op_mstore	derived under shared rules
+op_mstore8	derived under shared rules
+op_mul	derived under shared rules
+op_mulmod	derived under shared rules
+op_not	derived under shared rules
+op_number	derived under shared rules
+op_or	derived under shared rules
+op_origin	derived under shared rules
+op_pc	derived under shared rules
+op_pop	derived under shared rules
+op_prevrandao	derived under shared rules
+op_push	derived under shared rules, argument 0..32
+op_return	derived under shared rules
+op_returndatacopy	derived under shared rules
+op_returndatasize	derived under shared rules
+op_revert	derived under shared rules
+op_sar	derived under shared rules
+op_sdiv	derived under shared rules
+op_selfbalance	derived under shared rules
+op_selfdestruct	open
+op_sgt	derived under shared rules
+op_shl	derived under shared rules
+op_shr	derived under shared rules
+op_signextend	derived under shared rules
+op_sload	open
+op_slotnum	derived under shared rules
+op_slt	derived under shared rules
+op_smod	derived under shared rules
+op_sstore	open
+op_staticcall	open
+op_stop	derived under shared rules
+op_sub	derived under shared rules
+op_swap	derived under shared rules
+op_swapn	derived under shared rules
+op_timestamp	derived under shared rules
+op_tload	derived under shared rules
+op_tstore	open
+op_xor	derived under shared rules

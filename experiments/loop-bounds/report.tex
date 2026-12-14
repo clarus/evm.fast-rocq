@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{142E43}
+\definecolor{muted}{HTML}{455F73}
+\definecolor{teal}{HTML}{007B76}
+\definecolor{orange}{HTML}{AD451F}
+\definecolor{pale}{HTML}{EDF5F4}
+\definecolor{rulegray}{HTML}{C8D6DE}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={From loop visits to a block bound | evm.fast},pdfauthor={Rocq execution bound study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@study{
+  \def\@oddhead{\small\sffamily\color{muted}\textbf{evm.fast}\enspace / \enspace Rocq software guest\hfil Live loop bounds\enspace / \enspace 14 December 2026}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{muted}ROM \texttt{2ce35ede086b}\enspace / \enspace Local proof study\hfil\textbf{\thepage}\enspace / \enspace 10}
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{study}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\chapterpage}[2]{\clearpage\eyebrow{#1}\titleline{#2}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nobreak}
+\newcommand{\capline}[2]{\par{\small\color{muted}\sffamily\textbf{#1}\enspace #2\par}}
+\newcommand{\aside}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\pic}[2]{\par\noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par}
+\newcommand{\tbl}[1]{\par\begingroup\small\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\finishtab}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\repo}[2]{\href{https://github.com/Layr-Labs/evm.fast-rocq/blob/fd1d3acc20516a573332e3872d4667f51494fb53/#1}{#2}}
+\newcommand{\guest}[2]{\repo{source/stateless-pancaketh/Guest/guest-software.pp.pnk\#L#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanapi}{https://api.yukon.org/api/benchmarks/6233fccb-45f5-4d4f-a089-fa870a631b7e}
+\newcommand{\rocqapi}{https://api.yukon.org/api/benchmarks/6d5b70a5-625e-4d9b-84ed-a6e0760ba928}
+\newcommand{\Kref}{K_{\mathrm L}}
+
+\newcommand{\Kt}{K_{\mathrm{target}}}
+\newcommand{\sectiontop}[1]{\par\vspace{2pt}\textbf{\color{teal}#1}\enspace}
+\newcommand{\mat}[1]{\mbox{\ttfamily\detokenize{#1}}}
+\begin{document}
+\eyebrow{EXECUTION BOUNDS\quad / \quad ROCQ\quad / \quad 14 DECEMBER 2026}
+\titleline{From loop visits to a block bound}
+{\sffamily\large\color{muted}Six hours of proof development for the fixed evm.fast RISC-V guest\par}
+\vspace{6pt}
+\aside{\textbf{The record remains open.} We proved a bound of 11,440 transaction-loop turns and resolved the two outstanding division loops in \code{fq12_inv}. Two uniform bounds would now suffice to certify a ceiling of $3.0534\times10^{36}$ target steps, approximately 35.62\% below the Lean reference. Both bounds remain unproved.}
+
+\topic{Abstract}
+We studied the execution of the issued ROM without modifying the guest, compiler or accepted input domain. We restricted the cost proofs to computations reached from a covered execution. This lets a proof use information established by callers, including the location of allocated buffers. A new accounting pass charges nested work to its enclosing loop when a local turn limit is available. The analysis raises the number of validation functions with independent finite prices from 656 to 671 out of 720.
+
+\pic{.97}{targets}
+\capline{Figure 1.}{Target steps relative to the published Lean reference. Both Rocq targets are implications proved locally. Only the reference is an official result.}
+
+\topic{The two obligations to test next}
+\tbl{lrl}
+\textbf{Quantity} & \textbf{Required upper bound} & \textbf{Scope}\\\midrule
+Frame-loop turns & $268\,435\,456$ & Each first entry\\
+Weighted residual & $615\,411\,835\,253\,694\,062\,620\,417\,023$ & Whole covered block\\
+\finishtab
+The precise implication is \code{EntryTarget.first_only}. The first obligation requires progress through nested calls, including a return to a parent. The second requires a joint bound on repeated work at 165 positively charged sites in the remaining call graph. A separate path to a first finite Rocq score uses looser prices and four memory conditions.
+
+\topic{Comparator and scope}
+The \href{\leanapi}{Lean reference} is $\Kref=4\,742\,878\,338\,226\,802\,743\,171\,638\,543\,342\,138\,896$. The \href{\rocqapi}{Rocq benchmark} reported infinity. We checked both at 22:27 UTC. Yukon appends four digits for verification minutes to a finite step count. The comparison here uses $K$ alone. No candidate was submitted.
+
+\chapterpage{01\quad / \quad MEASUREMENT AND SEMANTICS}{What has to be bounded}
+The \repo{theories/InitE/Challenge.v}{challenge} quantifies over inputs with declared gas at most $200\,000\,000$, terminating source behaviour and a \repo{theories/InitE/Observations.v}{covered outcome}. A finite certificate requires a matching halt of the target machine within $K$ steps on each such input. The gas filter does not automatically constrain every word subsequently loaded as gas.
+
+For acceptance, the target must also accept and agree on all 65,536 output bytes. For a covered rejection, the target must produce a covered, nonaccepting result. The source definition excludes a resource-limit result and specific traps. No additional limit on input size, validity or transaction count was introduced.
+
+\topic{Two ways to attribute work}
+\pic{.985}{shares}
+\capline{Figure 2.}{Left, exclusive target steps in the earlier large accepted workload. Right, contributions to the revised conditional ceiling. The two decompositions answer different questions.}
+
+The earlier two-hour search reached $8\,812\,180\,923\,291$ steps for an accepted input and $8\,812\,180\,923\,345$ for a rejection with guarded trace reuse. The largest direct runs were $2\,100\,523\,442\,801$ and $1\,969\,240\,836\,715$, respectively. These are experimental counts. This study did not prove the exact cost of those inputs.
+
+Arithmetic dominated that accepted trace. The exclusive shares of \code{mul64x64} and \code{bls_fp_mul} sum to 92.22\%. Summing their inclusive counts would duplicate work. The proposed ceiling remains about $3.46\times10^{23}$ times the largest observed rejection. Its largest terms arise from conservative allowances applied across the whole block.
+
+\topic{From the evaluator to the target}
+Let $s$ be a ready state after declarations, and let $k$ be a minimal terminating source clock for the observed outcome and events. Calls and enabled loop bodies consume source clock, as do explicit ticks. The earlier theorem \code{SlimResult.pointwise} gives a matching target halt within
+\[
+             P(k)=5\,072\,256\,k+5\,186\,101 .
+\]
+This linear conversion retains the cost of the issued compilation and startup. All the new proofs concern the source clock and the memory facts needed to bound it. Reducing the same cost on many paths improves the bound without any compiler change.
+
+\chapterpage{02\quad / \quad TRANSACTIONS AND SYSTEM CALLS}{Charging the heap once per turn}
+A full-width counter first gave a transaction bound of $2^{64}-1$. Requiring a mapped access at stride 16 lowered the limit to $1\,944\,059\,872$. The useful improvement came from following allocations that survive the end of each continuing iteration of \guest{16194}{\code{execute_block}}.
+
+\topic{A lower bound that survives releases}
+The heap starts no lower than $2\,701\,131\,776$ and has an upper boundary of $2\,952\,790\,016$. Simply adding all allocations would be unsound. A saved mark can release temporary storage. The new dataflow proof records a lower bound at entry and tracks values that can legally restore a saved mark. The checker also handles exceptions and changes of local scope. \code{HeapFloor.kept} carries this bound through eligible guest code.
+
+\guest{6324}{\code{state_fresh_tx}} allocates a record and eight hash tables. For a table of capacity $c$ with aligned key stride $d$, the allocation lower bound is $88+(c+1)(d+32+8)$ bytes. The extra slot is part of the actual allocation.
+
+\tbl{lrrrr}
+\textbf{Allocation} & \textbf{Stride} & \textbf{Capacity} & \textbf{Copies} & \textbf{Bytes}\\\midrule
+Transaction state & --- & --- & 1 & 72\\
+20-byte keys & 24 & 64 & 2 & 8,496\\
+52-byte keys & 56 & 64 & 1 & 6,328\\
+20-byte keys & 24 & 16 & 2 & 2,352\\
+52-byte keys & 56 & 16 & 2 & 3,440\\
+32-byte keys & 32 & 16 & 1 & 1,312\\\midrule
+\textbf{Minimum retained} &&&&\textbf{22,000}\\
+\finishtab
+\capline{Table 1.}{Theorems \code{HeapTables}, \code{HeapFresh.fresh} and \code{HeapTurns.kept} connect the constant sizes, the transaction routine and the continuing loop body.}
+
+If $h$ is the current heap pointer, each continuing turn strictly reduces $1+\lfloor(2\,952\,790\,016-h)/22\,000\rfloor$. The one extra turn pays for an exit, including a rejection before the allocation has to complete. Therefore
+\[
+ T\le 1+\left\lfloor \frac{251\,658\,240}{22\,000}\right\rfloor
+ =11\,440 .
+\]
+\aside{\textbf{Downstream effect.} If the local frame-loop limit is $L$, the call graph gives the aggregate allowance $F\le (11\,440+6)L$ at the selected $L=2^{28}$. The six extra invocations cover two system calls before the transaction loop and four after it. This yields $F\le3\,072\,512\,229\,376$ conditionally. The bound on $T$ itself is proved.}
+
+\chapterpage{03\quad / \quad POLYNOMIAL DIVISION}{A proof without a field axiom}
+The \guest{11454}{\code{fq12_inv}} routine performs polynomial Euclidean division in six heap buffers. The inner loop updates the leading coefficient and recomputes the degree. A direct argument that every subtraction cancels the top coefficient would need field identities and input representation facts. The proof here uses the determinism of completed calculations.
+
+\topic{1\quad Establish the workspace}
+The guest allocates six regions of 416 bytes, each holding 13 coefficients of 32 bytes. \code{HeapExact}, \code{InvAlloc} and \code{Workspace} use the actual allocator, a successful mapped store and the heap arithmetic to show alignment, fit and separation. Verified copy, clear, read and store effects let the proof follow each permutation of the buffers.
+
+The byte scan determines whether a coefficient is zero. \code{DegreeResult} relates the signed guest degree to a natural number in $[0,13]$ by adding one. It represents the zero polynomial by zero in this shifted scale. A successful subtraction cannot write above the old degree. The divisor and its leading coefficient remain fixed for one inner invocation.
+
+\topic{2\quad Count keys at one degree}
+Write $x$ for the current leading coefficient, $a$ for the divisor's leading coefficient and $u$ for the computed inverse. At a fixed degree the next candidate coefficient is determined by the guest calculation
+\[
+        x'=\mat{fq_sub}\bigl(x,\mat{fq_mul}(\mat{fq_mul}(x,u),a)\bigr).
+\]
+Here the names denote partial functions on completed guest calls. \code{LocalCall.unique} permits the proof to compare calls with different clocks and memories. Either the degree drops, or the next 256-bit key is determined by $x$. If a key recurred before a drop, determinism would repeat its successors and contradict the finite exit of the segment. \code{Segment} bounds its length by $2^{256}$.
+
+\topic{3\quad Compose the segments}
+At most 12 degree levels can contribute to one division. On leaving the inner loop the remainder has lower degree than the divisor. Rotation makes it the next divisor. The auxiliary quotient scan has a separate 13-cell bound. The reachability proof checks the selected loops at their actual syntax locations.
+
+\tbl{llr}
+\textbf{Theorem} & \textbf{Loop} & \textbf{Turns per live invocation}\\\midrule
+\code{Euclidean.outer} & Euclidean rotation, including exit & 13\\
+\code{Euclidean.division} & Inner long division & $12\cdot 2^{256}$\\
+\code{Euclidean.aux} & Quotient scan & 13\\
+\finishtab
+\aside{All three results hold on live runs without extra loop assumptions. The induced upper price for the function body is roughly $6.147\times10^{117}$ source ticks. This closes a finiteness question while leaving room for a much sharper algebraic proof.}
+
+\chapterpage{04\quad / \quad THE FINITE CERTIFICATE ROUTE}{Which missing facts unlock callers?}
+The earlier analysis priced 729 of 813 functions, including 656 of 720 on the validation call graph. Following the computed polynomial bound through callers prices 745 and 671, respectively. A \emph{live} evaluation starts from a minimal covered execution and follows actual evaluation edges. It excludes evaluator failure and timeout but includes guest exceptions. A price here bounds one such call.
+
+\topic{Five outstanding conditions}
+\tbl{lrl}
+\textbf{Loop} & \textbf{Sufficient turn cap} & \textbf{Proof still required}\\\midrule
+\guest{2629}{Table truncation} & $2^{64}-1$ & Five forms of write avoid the count\\
+\guest{5135}{Deletion unwind} & $777\,623\,949$ & Seven effects preserve saved links\\
+\guest{5320}{RLP encoding} & $1\,296\,039\,914$ & Three effects preserve saved links\\
+\guest{4740}{Witness decoding} & $17\,673\,271\,602$ & Restored marks preserve pool order\\
+\guest{9342}{Frame execution} & $2^{65}+1$ & Initial state and progress rules\\
+\finishtab
+\capline{Table 2.}{The table describes \code{CertificateChain.wide}. The two polynomial sites have already been discharged. The frame limit here is looser than on the record route.}
+
+\pic{.91}{sensitivity}
+\capline{Figure 3.}{Number of additional functions priced when one condition is added to the 745-function baseline, and loss when it is removed from the 794-function configuration.}
+
+\code{Frontier} evaluates the baseline, each condition in isolation, each omission and the full set. Adding the witness condition alone brings in 18 functions. Removing it from the full set loses 37. The frame condition alone adds none, yet removing it loses 18. These differences arise because a caller may need several missing callee prices at once.
+
+Only the full configuration in this experiment gave the validation scan a price. The 19 remaining unpriced functions do not block that scan. The result would imply $K\approx9.5192\times10^{171}$, below the finite eligibility threshold $10^{295}$. Its large fixed charges preclude a Lean record. A failed scan means this analysis lacked a price. Another argument may avoid a listed premise.
+
+\chapterpage{05\quad / \quad MEMORY AND PROGRESS}{Where a traversal can spend time}
+\topic{Table truncation}
+A successful lookup can lead to deletion, but a call that returns without deleting a record would defeat the simplest rank argument. \code{Stationary.no_echo} rules out a continuing unchanged cycle by comparing completed evaluations under larger clocks. \code{TrimTurns.limit} then uses the table count. The remaining aliasing requirement is exact. On live stores of five selected node-address forms, the computed address must differ from the current table pointer plus 24. This is \code{TableGuard.separate}.
+
+\topic{Saved parent links}
+For record size $d$ and scratch pointer $p$, the analysis clips the number of available whole records to the mapped range. With $\ell=2\,701\,131\,776$ and $h=33\,806\,089\,704$, write
+\[
+ L_d(p)=\left\lfloor\frac{\max(0,\min(h+d,p)-\ell)}{d}\right\rfloor,
+ \qquad C_d=\left\lfloor\frac{h+d-\ell}{d}\right\rfloor .
+\]
+A successful push stores a link through a mapped address. It consumes room even when modular pointer arithmetic requires a separate case. The relation \code{Spine.stack} orders linked records and ties the top to guest locals. Deletion pays from stack depth, bounded by $C_{40}$. Encoding uses $2L_{48}+\mbox{depth}$, which decreases both when pushing and when popping.
+
+The link-preservation assumptions cover actual stores and helper calls. For deletion these include the cache reset, two zero stores, two collapse sites, a publication store and extension completion. For encoding they cover the two entry calls and the finish call. Each relevant normal execution must leave occupied link words unchanged. The proof separately handles changes to other record fields.
+
+For example, the encoding cap is $2C_{48}=1\,296\,039\,914$. It tolerates a descent and a later ascent for each available record. The deletion unwind needs only $C_{40}=777\,623\,949$ because that phase consumes a stack built earlier. These bounds use mapped addresses and the stack layout. Neither requires guessing a maximum depth from sample inputs.
+
+\topic{Witness decoding}
+A branch record may have up to sixteen outstanding child positions. The decoder uses three modes. Its potential is
+\[
+       50 L_{88}+\mbox{pending child credit}+\mbox{mode}+1 .
+\]
+Moving to a new child can spend a unit of room and create deferred work. The multiplier 50 pays for that transition. The verified initial bound is $50\cdot353\,465\,432+2$. Both a strict decrease and setting the loop's run flag to zero are valid outcomes of a turn.
+
+\aside{\textbf{The unresolved memory fact.} \code{PoolAll.heap_integrity} checks the heap invariant for the guarded programs. \code{PoolRelease.restored} additionally asks that, on live release calls, restored marks remain aligned and preserve the order of the frame-memory and scratch pointers in the upper pool. This condition is still needed for the witness bound.}
+
+\chapterpage{06\quad / \quad FRAME EXECUTION}{Following gas across a child return}
+The \guest{9342}{frame loop} may dispatch an opcode, finish a child, recover from an exception or return to its caller. A bound on nesting depth does not limit repeated calls at a fixed depth. The proposed invariant $Q$ describes memory and the stack of frame and continuation pointers. For the linked frames $f$, the potential is
+\[
+  \Phi=\sum_f \bigl(\mathrm{gas}_{64}(f)+\mathrm{spill}_{192}(f)
+                  +1+[\mathrm{ready}(f)]\bigr).
+\]
+The subscripts are byte offsets. The first two terms track transfers of gas. The third pays for removing a frame. The last permits progress to be completed by the exception handler. Normal dispatch and child completion must strictly decrease the potential. On an \code{EvmErr} the transition may owe one unit, which recovery must pay. The epilogue may not increase the potential.
+
+\pic{.94}{handlers}
+\capline{Figure 4.}{Cumulative dispatcher coverage under shared contracts. Each bar totals 87 distinct handlers. Counts at left include the separately bounded \code{PUSH} case where present.}
+
+\topic{The remaining obligations}
+The final table covers 72 handlers under common rules for gas, stack, workspaces, memory and account operations. A separate range proof covers \code{PUSH} for lengths 0 to 32. The 13 general cases still open are the six call and creation variants, \code{EXTCODECOPY}, \code{KECCAK}, \code{MCOPY}, \code{SELFDESTRUCT}, \code{SLOAD}, \code{SSTORE} and \code{TSTORE}. The bounded \code{LOG} case still needs its effect for zero to four topics.
+
+For \guest{9272}{\code{finish_child}}, refund arithmetic, the switch to a linked parent and the control flow through creation failure have proofs under supporting rules. We still need $Q$ to cover creation, restoration, logs, output copying and release of saved marks. Journal changes and the exception writes must preserve the same $Q$.
+
+The root proof starts at \guest{9433}{\code{process_message}}. It checks the singleton frame and prologue dispatch, including the identity precompile. The other 17 native effects, transfer helpers, initialization and root layout remain open. On the record route, gas plus spill before the snapshot must be at most $268\,435\,453$. On the wide route two 64-bit words and the flags already fit below $2^{65}+1$.
+
+\chapterpage{07\quad / \quad RESIDUAL WORK}{Which charges recur inside a block?}
+We divide the earlier dynamic cost into frame turns $F$, transaction turns $T$, large-loop turns $H$ and small-loop turns $S$. The latter two groups are defined by the old per-turn weight. The 11 large-loop sites have weights from 655 through 26,130. These include scalar operations with bounded bit counts and batch operations that read mapped memory at a fixed stride.
+
+\tbl{llr}
+\textbf{Group} & \textbf{Routine or stride} & \textbf{Local turn limit}\\\midrule
+Power & \code{fp12_pow_absx} & 64\\
+Pairing & \code{pair_miller_loop}, \code{bn254_miller_raw} & 63, 64\\
+Scalar multiplication & \code{ecp_mul}, \code{g1_mul}, \code{g2_mul} & 256, 256, 640\\
+Delegation and BN pairing & 120 and 192 bytes & 259,207,984 and 162,004,991\\
+BLS multi-scalar work & 160 and 288 bytes & 194,405,989 and 108,003,328\\
+BLS pairing & 384 bytes & 81,002,496\\
+\finishtab
+\capline{Table 3.}{All 11 local caps are proved on live executions. Aggregation still depends on bounding the enclosing frame loop.}
+
+\topic{Prepaying nested work}
+The residual estimator adds sequential costs and takes a maximum over branches for its fixed part. For body cost $b$ with known turn bound $n$, it can pay $nb$ in advance if $n\le2^{36}$ and either $nb\le2^{39}$ or $n$ equals 11,440 or $2^{28}$. Otherwise the actual turn incurs charge $b$. The estimator carries through the residual of nested calls and executed handlers. This yields $S\le B+R$ under the frame cap, with $B=3\,558\,184\,388\,996\,074\,829\,145\,089$ and $R$ the remaining weighted sum.
+
+\pic{.95}{charges}
+\capline{Figure 5.}{Charges in small-loop units on a logarithmic scale, sorted by size. The 165 sites span 96 functions. A large-loop site can carry a residual charge for nested small-loop work.}
+
+\topic{Frequency still matters}
+The first loop in \code{_node_rlp_fill} costs $153\,695\,088\,795$ units per turn. The first in \code{set_delegation} costs $76\,847\,548\,436$. The next group includes repeated state-root work. A coefficient by itself cannot rank total work. The missing proof must account for both the number of times a loop is reached and how long it runs on each visit.
+
+\chapterpage{08\quad / \quad THE RECORD INEQUALITY}{How much residual work fits?}
+The starting source-clock ceiling is
+\[
+ k\le A+1\,367\,253F+233\,505T+26\,130H+654S ,
+ \qquad A=22\,318\,162\,261\,198\,815\,035\,995 .
+\]
+This is a pointwise inequality on one covered run. With a first-entry frame cap $2^{28}$, the heap theorem and the large-loop analysis give the independent allowances below. The last row still requires a uniform residual proof.
+
+\tbl{llrl}
+\textbf{Term} & \textbf{Allowance} & \textbf{Share of target} & \textbf{Condition}\\\midrule
+$F$ & $3\,072\,512\,229\,376$ & $<0.01\%$ & Local frame bound\\
+$T$ & $11\,440$ & $<0.01\%$ & Proved\\
+$H$ & $7\,545\,877\,695\,360\,164\,857\,153\,100$ & $32.75\%$ & Local frame bound\\
+$S$ & $2^{89}$ & $67.25\%$ & Frame and residual bounds\\
+\finishtab
+\capline{Table 4.}{Shares include the transfer slope. Fixed work and the additive target overhead together contribute less than 0.01\%.}
+
+The resulting target is exactly
+\[
+  \Kt=3\,053\,397\,678\,026\,339\,244\,104\,055\,594\,272\,580\,277 .
+\]
+\code{MixedLedger.pay} also allows a joint bound on the same execution. Replacing $S$ by $B+R$, it suffices to show
+\[
+\begin{aligned}
+ 1\,367\,253F+233\,505T+26\,130H+654R
+    &\le 932\,735\,811\,946\,278\,135\,348\,588\,550\,016 .
+\end{aligned}
+\]
+This last inequality targets a strict improvement over $\Kref$. The tighter $\Kt$ uses the smaller budget on page 1.
+
+\pic{.82}{headroom}
+\capline{Figure 6.}{Possible trade-offs at fixed $F$ and $T$ in the pricing formula. The shaded region is below the Lean reference. The plot describes allowances, without assuming that a guest input realizes every point.}
+
+Holding $H$ at the table value, \code{ResidualLimit.sharp} proves both directions of the equivalence
+\[
+  K(R)<\Kref\quad\Longleftrightarrow\quad R\le 1\,124\,712\,580\,676\,324\,351\,781\,889\,488 .
+\]
+Each additional unit of $R$ costs $3\,317\,255\,424$ target steps in the estimate. This threshold is specific to these allowances and this transfer.
+
+\chapterpage{09\quad / \quad VERIFICATION}{What the checks establish}
+\topic{Protocol}
+Proof development started from local revision \code{06f2b5c} at 15:48:47 UTC on 14 December 2026. A monotonic timer counted 21,600 seconds, excluding interruptions of 510 and 1,320 seconds. The six-hour mark fell at 22:19:17 UTC. Setup, final verification and reporting were outside this interval. Recursive checks of the earlier libraries ran concurrently with development.
+
+The research scope limited aggregate memory to 9,499,996,160 bytes with swap disabled. The recorded peak was 8,071,499,776 bytes, with no out-of-memory kills. We used Rocq 9.3.0, OCaml 5.5.2 and Dune 3.24.2. The ROM digest begins \code{2ce35ede086b}. The \repo{theories/Guest/Ast.v}{guest AST}, the ROM and the challenge match the pinned upstream tree.
+
+\tbl{llrrr}
+\textbf{Pass} & \textbf{Kernel mode} & \textbf{Checked} & \textbf{Loaded only} & \textbf{Elapsed}\\\midrule
+Compiler and bridge & Recursive & 906 & 0 & 2\,h 48\,min 14\,s\\
+Inversion dependencies & Recursive & 605 & 0 & 3\,min 53\,s\\
+Earlier record study & Explicit list & 321 & 871 & 4\,min 07\,s\\
+This study & Explicit list & 398 & 1,149 & 5\,min 36\,s\\
+\finishtab
+\capline{Table 5.}{The recursive passes overlap. Every library loaded without a fresh check was checked in a preceding pass. The four passes cover 1,590 distinct libraries. The table gives the times of the first replay.}
+
+\topic{Scope of the evidence}
+Each new module compiled and passed kernel replay with bytecode conversion enabled. The audit matches source digests, import inventories and successful logs. Of 24 selected \code{Print Assumptions} results, three were closed under the global context. The other 21 use subsets of five inherited logical principles. Kernel verification of an implication leaves its premises to be proved.
+
+After removing trailing blank lines, we recompiled 237 files. All proof and declaration sections matched the first check. The serialized VM sections changed in 47 objects. We repeated kernel verification of all 398 study modules. The official harness was not invoked.
+
+\topic{Priorities for the next run}
+\sectiontop{First finite result.}Prove order and alignment of restored marks, then preserve occupied links and protect the table count. These proofs also supply memory facts needed by the frame invariant. Establish the initial instance of $Q$ before expanding the remaining call and creation cases.
+
+\sectiontop{Competitive result.}Charge repeated trie work across the block and connect initial frame gas to message construction. The empirical and formal totals remain far apart. Even the fixed source term $A$ alone costs about $1.13\times10^{29}$ target steps in the current model.
+
+\aside{\textbf{Reproduction.} Open \code{experiments/loop-bounds/README.md} for the build instructions and the companion archive. The file \code{results/summary.json} contains exact integers. Run \code{python3 audit.py} in that directory for the offline checks. The \href{\leanapi}{Lean} and \href{\rocqapi}{Rocq} benchmark snapshots are dated in \code{evidence/run.json}.}
+\end{document}
