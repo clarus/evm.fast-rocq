@@ -1,7 +1,9 @@
 # Finite RISC-V execution bounds for evm.fast in Rocq
 
-Read the [ten-page paper](report.pdf) or open the [LaTeX source](report.tex).
-The [journal](journal.tsv) records UTC time, elapsed seconds and progress during 28,800 seconds of proof development on 14 December 2026.
+Read the [ten-page paper](../pdf-reports/2026-12-14-bounds.pdf) or open the [LaTeX source](report.tex).
+The [journal](../working-notes/2026-12-14-bounds.tsv) records UTC time, elapsed seconds and progress during 28,800 seconds of proof development on 14 December 2026.
+
+[Working notes](../working-notes/2026-12-14-bounds.md)
 
 **The numerical record remains open.** No submission was sent. The baseline ROM, statement, guest, Galette and `submission/` are unchanged. The results are local Rocq theorems under the module prefix `Candidate`.
 
@@ -42,7 +44,7 @@ The audit checks the authoritative source hashes and the union of the recorded k
 
 ## Rebuild on Linux
 
-This tree belongs in the pinned [Rocq repository](https://github.com/Layr-Labs/evm.fast-rocq/tree/fd1d3acc20516a573332e3872d4667f51494fb53). The zip contains paths starting at `experiments/bounds/`. For a separate checkout use
+This tree belongs in the pinned [Rocq repository](https://github.com/Layr-Labs/evm.fast-rocq/tree/fd1d3acc20516a573332e3872d4667f51494fb53). The zip contains paths starting at `experiments/`. For a separate checkout use
 
 ```sh
 git clone https://github.com/Layr-Labs/evm.fast-rocq.git
@@ -82,7 +84,7 @@ Avoid rebuilding selected dependencies in a directory of old downstream objects 
 * `fees.tsv` reports per-owner loop charges, `strides.tsv` the loop classification and `tariff.tsv` the stack entry and repeat charges. `export_results.py` reproduces the decoder and tariff tables from the archived VM output. Pass `checks` as its argument to use the logs of a fresh compilation.
 * `cycles.tsv`, `windows.tsv` and `prices.tsv` list derived native costs and offsets in bytes relative to the beginning of native code. These are exploratory data. The authoritative path assumptions appear in the theorems. In particular, proving the accounting relation for every challenge execution remains open.
 * `evidence/source_checks.jsonl`, `phase_examples.csv` and `hot_functions.csv` are copies of data from the earlier two-hour search under `experiments/steps/results/`. That study distinguishes direct measurements and guarded trace reuse. The largest observed blocks have no Rocq witness in this proof bundle.
-* `figures.py` uses Matplotlib 3.11.2 and NumPy 2.5.5. To rebuild with the supplied vector figures only, run `tectonic report.tex` with Tectonic 0.17.0. The optional plot regeneration command is `python3 figures.py`.
+* `figures.py` uses Matplotlib 3.11.2 and NumPy 2.5.5. To rebuild with the supplied vector figures only, run `tectonic report.tex` with Tectonic 0.17.0. Move the result with `mv report.pdf ../pdf-reports/2026-12-14-bounds.pdf`. The optional plot regeneration command is `python3 figures.py`.
 
 ## Provenance
 

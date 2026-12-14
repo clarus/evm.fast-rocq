@@ -1,10 +1,12 @@
 # Counting target steps for the evm.fast Rocq software guest
 
-Read [the paper](report.pdf) or open its [LaTeX source](report.tex).
+Read [the paper](../pdf-reports/2026-12-14-steps.pdf) or open its [LaTeX source](report.tex).
 The two ranked artifacts are [accepted](winners/overall_accepted.json)
 and [rejected](winners/overall_rejected.json). These are empirical measurements
 on constructed, offline stateless inputs. Neither the artifacts nor the conditional
 arithmetic in [CountBounds.v](CountBounds.v) certify a finite K.
+
+[Working notes](../working-notes/2026-12-14-steps.md)
 
 ## Replay one result
 
@@ -12,7 +14,7 @@ This directory goes under `experiments/steps` in the
 [pinned repository](https://github.com/Layr-Labs/evm.fast-rocq/tree/fd1d3acc20516a573332e3872d4667f51494fb53).
 The checkout already in this workspace has the right layout. The ROM and
 Galette remain byte-for-byte upstream. With a standalone copy of this study,
-put the study directory in that location after cloning the commit.
+extract the zip at the repository root after cloning the commit.
 
 ```sh
 git clone https://github.com/Layr-Labs/evm.fast-rocq.git
@@ -153,6 +155,7 @@ implemented block hook and the same terminal convention.
 python3 exhibits.py
 export XDG_CACHE_HOME="$PWD/../../.artifacts/step-data/tex-cache"
 ../../.artifacts/step-data/tectonic report.tex
+mv report.pdf ../pdf-reports/2026-12-14-steps.pdf
 ```
 
 The first TeX invocation may download packages. All figure PDFs and the
