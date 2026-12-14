@@ -1,0 +1,259 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{142E43}
+\definecolor{muted}{HTML}{455F73}
+\definecolor{teal}{HTML}{007B76}
+\definecolor{orange}{HTML}{AD451F}
+\definecolor{pale}{HTML}{EDF5F4}
+\definecolor{rulegray}{HTML}{C8D6DE}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={Bounding the cost of a block | evm.fast},pdfauthor={Rocq execution bound study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@study{
+  \def\@oddhead{\small\sffamily\color{muted}\textbf{evm.fast}\enspace / \enspace Rocq software guest\hfil Record attempt\enspace / \enspace 14 December 2026}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{muted}ROM \texttt{2ce35ede086b}\enspace / \enspace Local proof study\hfil\textbf{\thepage}\enspace / \enspace 9}
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{study}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\chapterpage}[2]{\clearpage\eyebrow{#1}\titleline{#2}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nobreak}
+\newcommand{\capline}[2]{\par{\small\color{muted}\sffamily\textbf{#1}\enspace #2\par}}
+\newcommand{\aside}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\pic}[2]{\par\noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par}
+\newcommand{\tbl}[1]{\par\begingroup\small\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\finishtab}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\repo}[2]{\href{https://github.com/Layr-Labs/evm.fast-rocq/blob/fd1d3acc20516a573332e3872d4667f51494fb53/#1}{#2}}
+\newcommand{\guest}[2]{\repo{source/stateless-pancaketh/Guest/guest-software.pp.pnk\#L#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanapi}{https://api.yukon.org/api/benchmarks/6233fccb-45f5-4d4f-a089-fa870a631b7e}
+\newcommand{\rocqapi}{https://api.yukon.org/api/benchmarks/6d5b70a5-625e-4d9b-84ed-a6e0760ba928}
+\newcommand{\Kref}{K_{\mathrm L}}
+\newcommand{\Kstar}{K_\star}
+\newcommand{\Bstar}{B_\star}
+\newcommand{\Klean}{4\,742\,878\,338\,226\,802\,743\,171\,638\,543\,342\,138\,896}
+\newcommand{\cutoff}{935\,062\,886\,854\,843\,829\,485\,664\,474\,217}
+\newcommand{\fixed}{22\,318\,162\,261\,198\,815\,035\,995}
+\newcommand{\validated}{22\,318\,162\,261\,191\,366\,671\,830}
+\newcommand{\pan}{Pancake}
+\begin{document}
+\color{ink}
+\eyebrow{01 \quad ABSTRACT \quad / \quad 14 DECEMBER 2026}
+\titleline{Bounding the cost of a block}
+{\sffamily\large\color{muted}Four hours of Rocq proof development for the evm.fast RISC-V guest\par}
+\aside{\textbf{The record remains open.} The request hash tree now has a uniform source-clock bound. Validation has been reduced to counts of loop entries, with a choice of how much work to charge in advance. No proof yet bounds those counts tightly enough on every qualifying execution.}
+
+\topic{Results}
+For the fixed guest, a matching halt costs at most $5\,072\,256\,b+5\,186\,101$ RISC-V steps whenever $b$ bounds the source ticks on the execution. We use this earlier result unchanged. The new proof gives three ways to calculate $b$ on the same execution and takes their minimum. Each uses a fixed amount plus the costs of loop bodies actually entered.
+
+There are two distinct objectives. A score below the harness ceiling would give a finite Rocq result. Beating the Lean reference requires a far tighter estimate. A proof with only seven open loop sites is useful for the first objective. It overcharges at entry for the second. The tighter approach counts more sites and distinguishes frame work from small helpers.
+
+\tbl{lr}
+Quantity & Value \\ \midrule
+\href{\leanapi}{Lean reference} $\Kref$ in RISC-V steps & $\Klean$\\
+\href{\rocqapi}{Rocq reference} & $\infty$\\
+Largest source budget giving a strict improvement & $\cutoff$\\
+Proved cost of the request hash tree, source ticks & $\validated$\\
+Validation functions with independent prices & $656$ of $720$\\
+Remaining sites in the seven-site model & $7$ in $6$ functions\\
+\finishtab
+\capline{Table 1.}{Public scores were recorded at 11:07 UTC. The loop-site count is checked in Rocq. The function denominator comes from a static analysis of the guest syntax.}
+
+\topic{What a record would require}
+One sufficient condition uses four loop counts. If the respective block totals are bounded by $2^{77},2^{77},2^{83},2^{89}$, the resulting $K$ is about $4.5621\times10^{36}$, 3.81\% below $\Kref$. These are proposed limits. The implication is proved. Establishing them, or the weaker combined inequality on page 6, remains the main task.
+
+The strict cutoff is sharp for this transfer. Substituting $\cutoff$ for $b$ leaves $2\,929\,243$ target steps below the reference. One more tick costs $5\,072\,256$ target steps and crosses it. This calculation says nothing about whether an execution can consume that many ticks.
+
+\capline{Scope.}{The 14,400-second proof window ran from 11:10:57 to 15:10:57 UTC. Setup, final replay and writing were separate. No submission was sent. The guest, compiler, ROM, challenge statement and baseline package are unchanged.}
+
+\chapterpage{02 \quad METHOD}{From a source clock to a target halt}
+The \repo{theories/InitE/Challenge.v}{issued theorem} quantifies over inputs with declared gas at most $200\,000\,000$, terminating source behaviour and a \repo{theories/InitE/Observations.v}{covered outcome}. For acceptance, all $65\,536$ output bytes have to match. For a covered rejection, a covered rejection on the target suffices. Source resource limits and certain trap outcomes fall outside this domain. We impose no additional bound on the blob length.
+
+\pic{1}{flow}
+\capline{Figure 1.}{Costs on one qualifying run. The two left terms are uniform upper bounds. The right term depends on the pricing model and on which loops that execution entered.}
+
+\topic{Decomposition}
+Let $s$ be the ready state after declarations, $k$ a source clock that terminates with zero remaining, and $A(s,k)$ and $V(s,k)$ the observed clock drops in request hashing and validation. These are quantities defined on the evaluator itself. The earlier \code{SmartBudget.top_bound} and the new \code{Observation.phaseA_done} give
+\begin{align*}
+ k &\le 5\,502\,930\,250 + A(s,k) + V(s,k),\\
+ A(s,k) &\le \validated ,\\
+ k &\le 22\,318\,162\,261\,196\,869\,602\,080 + V(s,k).
+\end{align*}
+On a path with $V=0$, \code{Bridge.before_validation} gives a target ceiling of $1.1321\times10^{29}$ (rounded up) steps. This covers paths that pay for hashing and leave before validation spends any ticks.
+
+\topic{Accounting for calls and failed paths}
+The \pan{} clock decreases on entering calls and enabled loop bodies and on explicit ticks. The proof follows the evaluator through local declarations, returns, handlers and failed operations. A body with a certified price can be charged at the call site. Otherwise, its nested costs are computed at the state where that call actually begins. A final iteration can spend time even if it exits by exception. The cost rule keeps this iteration.
+
+\aside{\textbf{Boundary of the result.} The target theorem guarantees the existence of a matching halt within the stated number of steps. Proving a budget for one input does not establish a uniform \code{Certificate} for every input.}
+
+\chapterpage{03 \quad COVERAGE}{Which validation calls now have prices?}
+The generated guest has 813 function declarations and 4,628 call sites. Following direct calls from \code{verify_stateless_new_payload} reaches 720 functions. Static reachability includes branches that concrete executions may never take. It supplies the denominator for this inventory and does not enter the certificate proof.
+
+\pic{1}{coverage}
+\capline{Figure 2.}{Each row counts validation functions with a finite price in one checked table. An open function can be a caller of another open function. Values were extracted from Rocq's evaluated tables and joined to the syntax graph by function name.}
+
+\topic{What changed}
+The initial analysis priced 390 functions. Adding local constants and RLP bounds brought 86 more into scope. Direct proofs of the hash-table operations raised the count to 516. The largest late gain came from integer routines. P-256 arithmetic and the trie walk brought the total to 606. Two inversion proofs brought it to 655. Trie insertion supplied the final independent price.
+
+A lower price can matter even when the count stays flat. For \code{is_valid_versioned_hashes}, each continuing turn consumes a 400-byte allocation. Limiting the available credit to $629\,145$ and allowing a final attempted turn reduces the price from $1.35\times10^{70}$ to $6.62\times10^{28}$ ticks. Both tables cover the same 544 functions.
+
+\topic{Why 64 open functions become seven loops}
+A call to an open routine need not discard its caller's accounting. Each non-loop path has a finite price, and a loop with a proved decreasing measure can be paid in advance. The remaining entry counts pass through the caller. With this choice, seven positive charges survive in the whole table. The other functions are priced around them.
+
+\aside{\textbf{What the inventory means.} Later tables bound executions that finish without a source timeout. Either a normal or an exceptional exit can qualify. The table counts routines, so it cannot estimate the percentage of RISC-V work covered. The two final conditional scans cover all 720 under explicit extra hypotheses.}
+
+\capline{Data.}{\code{results/coverage.tsv} lists all 16 tables. \code{results/functions.tsv} gives the individual bounds and marks missing prices with \code{NA}.}
+
+\chapterpage{04 \quad LOCAL PROOFS}{How the individual prices were obtained}
+\topic{Mandatory reads bound traversal}
+The guest's ordinary memory occupies the interval $[2\,701\,131\,776,33\,806\,089\,704)$. A loop that must touch a cursor and advances it by a fixed small stride cannot traverse this interval indefinitely. The proof checks modular word arithmetic and charges the final attempted turn. The aligned and unaligned phases of copying share a single measure. At most seven byte-sized tail iterations remain.
+
+For the progressive Merkle tree, the next chunk width is $4^i$ and the offset $a$ satisfies $3a+1=4^i$. A successful full chunk of $2^{30}$ leaves would require a $2^{35}$-byte copy. The mapped-memory proof excludes that copy. The guest can enter at most 16 forward batches, including a failed last one, and at most 16 reverse folds. This closes the request hash tree after bounding its payload and the five request lists.
+
+\tbl{lrr}
+Routine or stage & Earlier ticks & New upper bound in ticks\\ \midrule
+\code{memcpy}, \code{memeq}, \code{memzero} each & $39\,853\,227\,350$ & $3\,888\,119\,749$\\
+\code{merkleize} & open & $140\,944\,341\,187$\\
+\code{merkleize_progressive} & open & $2\,255\,109\,459\,130$\\
+\code{rlp_list_count} & open & $2\,115\,137\,139\,140$\\
+\code{rlp_list_to_slices} & open & $2\,138\,465\,857\,608$\\
+\code{u256_div} & $46\,430\,946\,004$ & $435$\\
+\code{modinv_bin} & open & $1\,589\,275$\\
+\code{bls_fp_inv_raw} & open & $5\,930\,529$\\
+\finishtab
+\capline{Table 2.}{The two numeric comparisons use \code{FeeScan} and \code{InsertScan}. Open entries denote the absence of an earlier individual argument at the start of this study. Merkle bounds come directly from \code{Merkle.cost} and \code{Progressive.cost}.}
+
+\topic{Normalization avoids a word-sized correction loop}
+The general division analysis allowed an extremely long quotient correction. The actual eight-digit caller supplies a normalized leading denominator digit in $[2^{31},2^{32})$. Tracking the digit through writes to the workspace limits correction to three turns. This is a property of the call path. The general-purpose routine still has a much larger bound.
+
+\topic{Binary inversion}
+For operands $a,b$ let $\ell$ be binary length, with $\ell(0)=0$. The measure
+\[
+ 1+2(\ell(a)+\ell(b))+(a\bmod2)(b\bmod2)
+\]
+charges both halving and the subtraction of odd operands. If a zero repeatedly shifts to zero, a successful shift forces another turn and the loop cannot finish normally. Handling that case separately lets the proof cover degenerate inputs.
+
+\chapterpage{05 \quad CASE STUDY}{A trie walk can change memory}
+\guest{5013}{\code{_mpt_insert_node}} walks through extensions or branches and may invalidate cached values. A read-only pointer argument fails as soon as the program clears those values. Assuming a tree without cycles would also require a separate invariant about the input. Instead, the proof compares memory states on one execution.
+
+\pic{1}{trie}
+\capline{Figure 3.}{A continuing turn when the parent slot is nonzero. With a zero slot the guest updates the result local. The proof treats both paths and does not assume disjoint pointers.}
+
+\topic{Why restoring the parent does not create a new word}
+For a nonzero parent slot $v$ and a nonzero current node $w$, the invariant is $M[v]=w$. Cache invalidation can only retain a word or clear it. If the next child is read from the same address $a=v$, its value $b$ is therefore either the original word or zero. Restoring $w$ respects the invariant for the next turn whenever $b$ is nonzero. In every continuing turn, the final memory at each address is unchanged or zero.
+
+\topic{Counting distinguishable states}
+Consider two continuing states on the same path. The number of nonzero words cannot increase. If it is equal at both states, their memories agree everywhere. A proof-only index combines this count with four 64-bit locals holding the node, slot, level and result. The other locals and the remaining state are preserved. The index is less than $2^{321}$, with a separate value for a stopped state.
+
+The clock-extension theorem aligns evaluations of states equal apart from the source clock. On a completed walk, such states have the same number of remaining turns. A completed walk cannot pass through one of them again later. Counting the indices and allowing for entry and exit gives at most $2^{321}+2$ body entries.
+
+\aside{\textbf{The price of generality.} The resulting per-call bound is about $1.495\times10^{107}$ ticks. It removes an open loop in the finite-score analysis. Charging it up front would lose the comparison with Lean. The tighter models count the actual descents.}
+
+\capline{Proof path.}{\code{Erode}, \code{Orbit}, \code{InsertState}, \code{InsertStore.alias}, \code{InsertTurn.advance} and \code{InsertCost.cost}. The memory argument draws on the pinned Lean insertion proof linked on page 9.}
+
+\chapterpage{06 \quad RECORD COMPARISON}{A budget for each class of loop}
+The model called \code{Tiny} counts loop visits inside validation callees. It has the smallest fixed term. Let $F,T,H,S$ count frame-loop entries, transaction-loop entries, entries in eleven other expensive helper loops, and entries in the remaining helper loops. These are counts over the same execution. In particular, $F$ can be much larger than the number of frames created.
+
+\aside{\textbf{Unconditional on loop caps.} For every qualifying execution with a ready state and minimal clock, \code{LayerBound.source} proves the following inequality, in source ticks.
+\[
+ k\ \le\ \fixed
+       +1\,367\,253F +233\,505T +26\,130H +654S .
+\]}
+
+The coefficients bound the fixed work of a turn, including call overheads and the maximum over its branches. Nested loop work is charged at the nested visit. Treating every helper entry as a frame iteration would overprice the smallest class by a factor of about 2,091.
+
+\pic{1}{layers}
+\capline{Figure 4.}{One proposed allocation of the available source budget. Each row uses its own cap. The bars in the upper four rows span 0--50\% and the total spans 0--100\%. The shares are hypothetical allowances, distinct from measured execution shares.}
+
+\topic{The precise remaining condition}
+Let $B_\star=\cutoff$. A bound of $B_\star$ on the right-hand side for every qualifying execution suffices. The four caps in Figure 4 imply that inequality and would give
+\[
+ K=4\,562\,088\,380\,645\,850\,362\,054\,067\,324\,041\,639\,605 .
+\]
+They can trade off against one another. There is also a weaker condition, \code{Dominance.claim}. It only needs the minimum of the three exact weighted estimates on page 7 to stay below or equal to $B_\star$.
+
+\topic{A route through declared gas}
+\code{Routes.from_gas} offers another sufficient condition. For declared gas $g$, bound the four counts respectively by $(1+g)$ times $2^{49},2^{49},2^{55},2^{61}$. The extra unit permits fixed work even when $g=0$. Such inequalities still need to cover work outside EVM gas charging, including parsing, system transactions and rejected inputs.
+
+\chapterpage{07 \quad TWO OBJECTIVES}{How many loops should be left open?}
+For a pricing model $j$, let $b_j$ include the fixed work of the entire entry path. Write $w_{ji}$ for the cost of entering loop body $i$ and $N_{ji}$ for its visits. The proof uses the actual evaluator to decide whether control reaches a loop. It computes
+\[
+ b_{\min}(s,k)=\min_{j\in\{\mathrm{Tiny,Light,Loop}\}}
+ \left(b_j+\sum_i w_{ji} N_{ji}(s,k)\right), \qquad k\le b_{\min}(s,k).
+\]
+\code{Weighted.pointwise} lifts this to the RISC-V target. When only the total number of entries is known, the largest site price gives a conservative substitute.
+
+\tbl{lrrrl}
+Model & Sites & Fixed ticks & Largest price & Sufficient total entries\\ \midrule
+Tiny & 229 & $2.232\times10^{22}$ & $1\,367\,253$ & $683\,898\,930\,583\,207\,035\,045\,342$\\
+Light & 206 & $1.838\times10^{29}$ & $1\,657\,290$ & $453\,310\,500\,114\,881\,178\,493\,184$\\
+Loop & 168 & $1.838\times10^{29}$ & $1.454\times10^{15}$ & $516\,632\,269\,616\,668$\\
+\finishtab
+\capline{Table 3.}{Sites on the open validation call paths. The cap in each row is the largest integer for the strict Lean comparison using the maximum price. Individual site prices can be substantially lower.}
+
+\topic{A different route to a finite Rocq score}
+The \code{Record} model pays all independently priced callees and all recognized loop ranks in advance. Its fixed term is $1.877\times10^{165}$ ticks. Even with zero residual visits, this model cannot beat Lean. A total of at most $2^{691}$ counted visits would imply $K\approx8.472\times10^{294}$, below the harness ceiling of $10^{295}$.
+
+\tbl{llr}
+Function & Remaining loop & Example local cap\\ \midrule
+\guest{2629}{\code{htab_truncate}} & Remove table entries & $2^{448}$\\
+\guest{5135}{\code{_mpt_delete_node_body}} & Unwind scratch frames & $2^{640}$\\
+\guest{5320}{\code{_node_rlp_fill}} & Encode or descend & $2^{640}$\\
+\guest{4740}{\code{_decode_witness_node_body}} & Decode or resolve & $2^{448}$\\
+\guest{9342}{\code{run_frames}} & Dispatch or finish a frame & $2^{352}$\\
+\guest{11454}{\code{fq12_inv}} & Outer polynomial Euclidean loop & $2^{128}$\\
+\guest{11454}{\code{fq12_inv}} & Inner polynomial division & $2^{272}$\\
+\finishtab
+\capline{Table 4.}{The seven sites are checked by \code{Enumeration}. The proposed caps in this column belong to a separate proof, \code{WideClaim.claim}.}
+
+\code{WideClaim} asks for each cap on one loop invocation from any state with the installed code and ordinary memory domain. It counts continuing turns plus one for a possible final turn. If all seven hold, the conditional result is $4.526\times10^{291}$. The alternative uniform hypothesis $2^{192}$ at every site in \code{LocalClaim} gives $4.725\times10^{238}$.
+
+\chapterpage{08 \quad INTERPRETATION}{The distance to measured execution}
+The previous two-hour study searched for large RISC-V step counts. The largest direct runs took $2\,100\,523\,442\,801$ steps on acceptance and $1\,969\,240\,836\,715$ on rejection. With guarded trace reuse, the leading pair reached $8\,812\,180\,923\,291$ and $8\,812\,180\,923\,345$ steps respectively. These inputs remain experimental evidence. Neither has a Rocq proof of its exact target step count.
+
+\pic{.97}{trace}
+\capline{Figure 5.}{Exclusive work on the larger accepted workload. Field multiplication accounts for 92.73\% when its callees are included. Summing inclusive counts would count much of that work twice. Data from \code{steps/results/hot_functions.csv}.}
+
+\topic{What the comparison can and cannot tell us}
+The earlier accepted workload has 198 BLS12-381 G2 multiscalar multiplications over 32,175 pairs. That helps explain the measured hot functions. It gives no universal bound on the number of EVM frame iterations or on trie work in an arbitrary rejected input. The counts in Figure 4 also have different units from the RISC-V profile.
+
+\pic{.99}{scale}
+\capline{Figure 6.}{The fixed term is the target cost attributed by the Tiny model before adding any visit charges. The smaller scenario uses $2^{40},2^{32},2^{48},2^{64}$ in class order. Neither set of caps has been established.}
+
+\aside{Even the Tiny fixed term alone converts to about $1.132\times10^{29}$ steps, over $10^{16}$ times the largest observed rejection. Getting near the measurements will require sharper size-dependent charges for hashing and decoding, together with a tighter compiler transfer. The fixed term reflects how this proof charges work. An actual execution may be far cheaper.}
+
+\chapterpage{09 \quad REPRODUCIBILITY}{Checks and next experiments}
+\topic{Independent replay}
+The archive contains 321 new Rocq modules. We compared source digests and direct imports with the compiler metadata. The final incremental kernel check explicitly checked all 321. The union of two recursive checks covered every one of its 871 loaded dependencies. The recursive checks ran alongside proof development. The final incremental check ran after the four-hour window.
+
+\tbl{lrrl}
+Check & Libraries checked & Loaded separately & Elapsed\\ \midrule
+Compiler transfer and request hash & 906 & 0 & 2 h 13 min 39 s\\
+Inversion and loop accounting & 605 & 0 & 3 min 22 s\\
+All experiment modules & 321 & 871 & 3 min 40 s\\
+\finishtab
+\capline{Table 5.}{Rocq 9.3.0 with OCaml 5.5.2, Dune 3.24.2 and bytecode conversion enabled. The aggregate Linux control group peaked at 8.257 GB under a 9.500 GB limit. Swap was disabled and no out-of-memory event was recorded.}
+
+We also ran \code{Print Assumptions} for nine results. \code{Enumeration.sites} is closed under the global context. The other eight use subsets of the five foundations listed in the \repo{verifier/policy.py}{verifier policy}. The loop bounds remain explicit premises in the conditional theorems. See \code{evidence/assumptions.txt}.
+
+These are local checks. The \repo{docs/SUBMISSIONS.md}{official verifier} uses its own pinned environment and package rules. No result here has been scored. The proof sources, kernel logs, numerical tables and reconstruction instructions are in \code{experiments/record}. Run \code{python3 audit.py} there to check the archived evidence. A cold proof replay uses \code{python3 replay.py all} in a memory-limited scope.
+
+\topic{Where to work next}
+\textbf{First, isolate the polynomial loops.} Prove a one-step leading-coefficient cancellation theorem under the actual field representation. Establish non-overlap of the six work buffers at the caller before lifting that theorem to both degrees. If arbitrary local states admit aliases, move the invariant to the allocating procedure.
+
+\textbf{Then, separate frame work from termination work.} Track a gas balance across child calls, returns and exceptional exits. Combine it with a count of pending frames. Work charged before a transaction, and work done after an error, need their own allowance. Compare this result with the weighted model before spending more time refining individual helper prices.
+
+\topic{Sources and provenance}
+\small\raggedright
+The \repo{theories/InitE/Challenge.v}{Rocq challenge} and \repo{source/stateless-pancaketh/Guest/guest-software.pp.pnk}{software guest} are pinned to \code{fd1d3acc2051}. The ROM SHA-256 begins \code{2ce35ede086b}. See the pinned \href{https://github.com/Layr-Labs/evm.fast/blob/57f46429795fdf9b714fe5257be49b057829b1c9/submission/Solution.lean}{Lean solution} and its \href{https://github.com/Layr-Labs/evm.fast/blob/57f46429795fdf9b714fe5257be49b057829b1c9/submission/InitECandidate/Solver/Spec/Mpt/Insert.lean}{insertion argument}. The comparison uses the \href{\leanapi}{Lean} and \href{\rocqapi}{Rocq} benchmark snapshots in \code{evidence/run.json}. Four trailing verification-time digits are removed from the finite score. The earlier studies are \emph{Where the RISC-V steps go} and \emph{Proving a step bound for evm.fast}, both in \code{experiments/pdf-reports}.
+\end{document}

@@ -1,0 +1,46 @@
+{
+  "clock": {
+    "start_utc": "2026-12-14T11:10:57.101394+00:00",
+    "duration": 14400,
+    "end_utc": "2026-12-14T15:10:57.101394+00:00"
+  },
+  "cgroup": {
+    "memory.max": 9499996160,
+    "memory.peak": 8256831488,
+    "memory.swap.max": 0,
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    }
+  },
+  "comparators": {
+    "rocq": {
+      "url": "https://api.yukon.org/api/benchmarks/6d5b70a5-625e-4d9b-84ed-a6e0760ba928",
+      "score": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "captured_utc": "2026-12-14T11:07:58.968463+00:00"
+    },
+    "lean": {
+      "url": "https://api.yukon.org/api/benchmarks/6233fccb-45f5-4d4f-a089-fa870a631b7e",
+      "score": "47428783382268027431716385433421388960927",
+      "captured_utc": "2026-12-14T11:07:58.115464+00:00"
+    }
+  },
+  "pin": "fd1d3acc20516a573332e3872d4667f51494fb53",
+  "experiments_base": "ffa86ff0f11e62f35e47a700f81ec2369c06e359",
+  "rocq": "9.3.0",
+  "ocaml": "5.5.2",
+  "dune": "3.24.2",
+  "sha256": {
+    "theories/Guest/Ast.v": "07b11e4e63fa98db3422b74ef3e77581d3cc28a707f31eb75024adf08dbae771",
+    "submission/rom.bin": "2ce35ede086b882d8ab68c4b1a1486919a5f4e475cffeaf43b0a85c59f78ce6d",
+    "theories/InitE/Challenge.v": "b8d4383bcb96fe0dc50333a535c929b02f71f6ac20414580da6e42c7e81cf361",
+    "experiments/bounds/sources.sha256": "65028344b9f166c3699cb0d48013403610c20479b242ded879c7579d52e0b431",
+    "experiments/record/sources.sha256": "9a6e799ff7b1d798bdf57bd4e938852f854b873572679dd1e446ef2a28575237",
+    "experiments/steps/results/hot_functions.csv": "ae56edb9656fc98caba77e2d4e53b6b937c773ffad85a3f2c983fc1a8d9bae70"
+  }
+}

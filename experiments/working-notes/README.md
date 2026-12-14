@@ -8,3 +8,4 @@ These notes track what happened in a particular run. Use the checked sources for
 | --- | --- | --- |
 | [Two-hour search](2026-12-14-steps.md) | Which blocks used the most steps, and where did they go? | [Trial summary](../steps/results/summary.json) |
 | [Eight-hour proof run](2026-12-14-bounds.md) | Which part of the end-to-end bound is still open? | [UTC journal](2026-12-14-bounds.tsv) |
+| [Four-hour record attempt](2026-12-14-record.md) | Which loop counts would suffice for a finite score or a new record? | [UTC journal](2026-12-14-record.tsv) |

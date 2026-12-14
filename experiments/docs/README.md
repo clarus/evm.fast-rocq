@@ -22,8 +22,10 @@ For a finite claim, every qualifying input must have a matching target halt with
 3. **Account for compilation.** The [Rocq transfer](../bounds/proof/SlimResult.v) converts a uniform source budget to a target budget for the issued ROM. [Phase composition](../bounds/proof/SlimScore.v) lets a proof bound the sum of two clock drops on the same execution. This avoids combining worst cases from incompatible inputs.
 4. **Check the claim.** A measurement suggests a lower bound. A theorem conditional on visits or a source budget is useful only with its premises stated. A local kernel check establishes a proof in its recorded environment. Only the [official verifier](../../docs/SUBMISSIONS.md) determines whether a package earns a score.
 
+For details on the latest proof, read [How to read an execution bound](loop-accounting.md). It explains which costs are paid in advance, how nested visits are counted and which inequalities would finish a record attempt.
+
 ## Reproducing and extending the studies
 
-Use the [step replay guide](../steps/README.md) for a single fixture, profile checks or a fresh search. Use the [Rocq guide](../bounds/README.md) for a quick evidence audit or a fresh kernel replay. Both record the pinned revisions, dependencies and Linux memory limits. Preserve original logs when rerunning a search.
+Use the [step replay guide](../steps/README.md) for a single fixture, profile checks or a fresh search. Use the [Rocq guide](../bounds/README.md) for a quick evidence audit or a fresh kernel replay. The [record attempt](../record/README.md) builds on those results. Each study records its pinned revisions, dependencies and Linux memory limits. Preserve original logs when rerunning a search.
 
 Keep code, proof sources, replay commands, data and figure sources with their study. Put reusable explanations here. Record dated observations, failed attempts, pending proof obligations and links to evidence in [working notes](../working-notes/). Export the finished PDFs to [pdf-reports](../pdf-reports/) and update the [index](../README.md).

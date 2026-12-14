@@ -1,0 +1,11 @@
+From Candidate.Round Require Import Observation Bridge InsertCost Enumeration RecordCount LocalClaim LayerBound Routes Dominance Weighted.
+Print Assumptions Observation.phaseA_done.
+Print Assumptions InsertCost.cost.
+Print Assumptions Enumeration.sites.
+Print Assumptions RecordCount.claim.
+Print Assumptions LocalClaim.claim.
+Print Assumptions LayerBound.pointwise.
+Print Assumptions Routes.from_gas.
+Print Assumptions Dominance.claim.
+Print Assumptions Weighted.pointwise.
+Quit.

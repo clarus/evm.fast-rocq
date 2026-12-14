@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop budget calculator · evm.fast</title>
+<style>
+:root{color-scheme:light;--ink:#142e43;--muted:#495f72;--paper:#fbfcfd;--line:#cbd9df;--accent:#00766f;--rust:#a3441b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1110px,93%);margin:0 auto 48px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:22px 0 16px;gap:12px}
+a{color:var(--accent);font-weight:550;text-underline-offset:3px}
+header span,.label,th{font-size:.77rem;letter-spacing:.065em;text-transform:uppercase;font-weight:700}
+header span{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.13;margin:30px 0 10px;letter-spacing:-.04em}
+p{margin:0 0 12px;color:var(--muted);max-width:86ch}
+p strong{color:var(--ink)}
+.controls{display:flex;gap:8px;align-items:center;margin:24px 0 18px;flex-wrap:wrap}
+.controls .label{margin-right:8px}
+button,input{font:inherit;border:1px solid #aebfc9;color:var(--ink);border-radius:5px;background:white}
+button{padding:7px 13px;font-size:.92rem;font-weight:550;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #6ac2bb;outline-offset:3px}
+section{background:white;border:1px solid var(--line);border-radius:10px;padding:8px 20px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92rem}
+th{padding:11px 8px;text-align:right;color:var(--muted);font-size:.71rem}
+td{padding:14px 8px;text-align:right;border-top:1px solid #dfe7ea;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+td:first-child{font-weight:600}
+input,.number,output{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+input{width:100%;padding:8px;text-align:right;font-size:.91rem}
+input[aria-invalid=true]{border:2px solid var(--rust)}
+.dot{height:11px;width:11px;margin-right:8px;display:inline-block;background:var(--color);border-radius:3px}
+.amount{font-size:clamp(.75rem,1.12vw,.85rem)}
+.track{height:18px;border-radius:4px;display:flex;overflow:hidden;background:#e8eef2;margin:13px 0 7px}
+.track>span{display:block;background:var(--color)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line);padding:19px 0 6px}
+.summary output,.result output{display:block;overflow-wrap:anywhere;font-weight:bold}
+.summary output{font-size:clamp(.9rem,1.64vw,1.14rem)}
+.summary .label{display:block;margin-bottom:4px;color:var(--muted)}
+.result{background:#e2f1ef;margin:18px 0 16px;padding:18px 22px 14px;border-radius:9px}
+.result[data-kind=high]{background:#f9eae1}
+.result output{font-size:clamp(1rem,2.4vw,1.6rem);margin:6px 0}
+.result p{max-width:none;margin-bottom:4px;color:var(--ink)}
+#status{color:var(--accent)}
+.result[data-kind=high] #status{color:var(--rust)}
+details{font-size:.94rem;padding:10px 0}
+summary{font-weight:600;color:var(--accent);cursor:pointer;margin-bottom:10px}
+code{overflow-wrap:anywhere}
+@media(max-width:1030px){
+ main{width:92%}header{align-items:flex-start;flex-direction:column}nav{gap:16px}
+ section{padding:6px 14px}.summary{grid-template-columns:1fr;gap:14px}
+ table,tbody,tr,td{display:block}thead,colgroup{display:none}
+ tr{display:grid;grid-template-columns:1fr 1fr;padding:12px 0;border-bottom:1px solid var(--line);row-gap:5px}
+ td{border:0;padding:0}td:nth-child(3),td:nth-child(4),td:nth-child(5){grid-column:1/3}
+ td:nth-child(2)::after{content:" ticks/entry";font:12px system-ui}
+ td:nth-child(4){font-size:clamp(.63rem,2.77vw,.92rem)}td:nth-child(4)::before{content:"Ticks ";font:12px system-ui;float:left;color:var(--muted)}
+ td:nth-child(5)::before{content:"Share of budget ";font:12px system-ui;float:left;color:var(--muted)}
+ input{font-size:1rem}
+ .summary output{font-size:clamp(.67rem,3.2vw,.92rem)}.controls .label{width:100%}.controls{gap:5px}button{padding:6px 9px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span>evm.fast &nbsp; / &nbsp; Rocq experiments</span>
+<nav><a href="../pdf-reports/2026-12-14-record.pdf#page=6">Paper, p. 6</a><a href="proof/LayerBound.v">Proof</a><a href="../docs/loop-accounting.md">Method</a></nav>
+</header>
+<h1>Loop budget calculator</h1>
+<p>Set a maximum number of loop entries per block. The <strong>LayerBound</strong> estimate requires a proof that every qualifying execution, including a covered rejection, respects all four limits.</p>
+<div class="controls"><span class="label">Proposed caps</span>
+<button type="button" data-preset="LayerBound">Paper, p. 6</button>
+<button type="button" data-preset="Routes">Smaller caps</button>
+<button type="button" data-preset="zero">Zero entries</button>
+</div>
+<section aria-label="Source budget">
+<table>
+<colgroup><col style="width:18%"><col style="width:11%"><col style="width:28%"><col style="width:34%"><col style="width:9%"></colgroup>
+<thead><tr><th>Class</th><th>Ticks / entry</th><th>Entry limit</th><th>Source ticks</th><th>Share</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="summary">
+<div><span class="label">Source ticks including fixed work</span><output id="ticks"></output></div>
+<div><span class="label" id="remaining-label">Source ticks left for a strict improvement</span><output id="remaining"></output></div>
+</div>
+<div class="track" id="track" aria-hidden="true"></div>
+<p style="font-size:.85rem" id="bar-note"></p>
+</section>
+<div class="result" aria-live="polite" id="result">
+<div class="label" id="status">Conditional target estimate</div>
+<output id="target"></output>
+<p id="message"></p>
+</div>
+<p><strong>Lean reference</strong> &nbsp;<code id="reference"></code> RISC-V steps, recorded 14 December 2026.</p>
+<details><summary>How the estimate is calculated</summary>
+<p>The fixed cost is <code id="fixed"></code> source ticks. Add each class's count times its price. Multiply the sum by 5,072,256 and add 5,186,101 to obtain the target ceiling. Every calculation uses exact integers. The source tick threshold is <code id="limit"></code>.</p>
+<p>The top two rows count the dispatch loop in <code>run_frames</code> and the transaction loop in <code>execute_block</code>. The remaining rows group helper loops by their maximum fixed cost. Nested entries count separately. <a href="proof/Bands.v">Bands.v</a> identifies the eleven heavier helpers. A frame iteration may include an opcode or exit work.</p>
+<p>A value above the reference means the estimate is too loose for this comparison. It says nothing about whether an actual input takes that many steps.</p>
+</details>
+</main>
+<script>
+"use strict";
+const fixed = 22318162261198815035995n;
+const reference = 4742878338226802743171638543342138896n;
+const slope = 5072256n, intercept = 5186101n;
+const limit = (reference - 1n - intercept) / slope;
+const available = limit - fixed;
+const charges = [1367253n, 233505n, 26130n, 654n];
+const caps = {LayerBound: [77,77,83,89], Routes: [40,32,48,64]};
+const labels = ["EVM frame loop", "Transaction loop", "11 heavier helpers", "Other helpers"];
+const colors = ["#162F46","#325B97","#00766F","#A94920"];
+const get = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const percent = (n, d) => {
+  const x = (n * 10000n + d / 2n) / d;
+  return fmt(x / 100n) + "." + String(x % 100n).padStart(2, "0") + "%";
+};
+const inputs = charges.map((cost,i) => {
+  const tr = document.createElement("tr");
+  tr.style.setProperty("--color", colors[i]);
+  tr.innerHTML = '<td><label for="count'+i+'"><span class="dot"></span>'+labels[i]+'</label></td>'+
+    '<td class="number">'+fmt(cost)+'</td>'+
+    '<td><input id="count'+i+'" type="text" inputmode="numeric" maxlength="400" autocomplete="off"></td>'+
+    '<td class="number amount" id="total'+i+'"></td><td class="number" id="share'+i+'"></td>';
+  get("rows").append(tr);
+  const piece = document.createElement("span");
+  piece.id = "bar"+i;
+  piece.style.setProperty("--color", colors[i]);
+  get("track").append(piece);
+  const field = get("count"+i);
+  field.addEventListener("input", update);
+  return field;
+});
+function update(){
+  const numbers = inputs.map(el => {
+    const s = el.value.trim();
+    const good = /^\d{1,300}$/.test(s) || /^\d{1,3}(,\d{3}){1,99}$/.test(s);
+    el.setAttribute("aria-invalid", String(!good));
+    return good ? BigInt(s.replaceAll(",", "")) : null;
+  });
+  const valid = !numbers.includes(null);
+  const costs = charges.map((c,i) => c * (numbers[i] ?? 0n));
+  const sum = costs.reduce((a,b) => a+b, 0n);
+  const price = (sum + fixed)*slope + intercept;
+  const better = price < reference;
+  document.querySelectorAll("button").forEach(button => {
+    const set = button.dataset.preset;
+    button.setAttribute("aria-pressed", String(numbers.every((n,i) => n === (set === "zero" ? 0n : 2n**BigInt(caps[set][i])))));
+  });
+  costs.forEach((value,i) => {
+    const per = percent(value,available);
+    get("total"+i).textContent = valid ? fmt(value) : "—";
+    get("share"+i).textContent = valid ? (value>0n && per==="0.00%" ? "<0.01%" : per) : "—";
+    get("bar"+i).style.width = (valid ? Number(value*1000000n/(sum>available ? sum : available)) / 10000 : 0)+"%";
+  });
+  get("result").dataset.kind = valid && better ? "low" : "high";
+  get("ticks").textContent = valid ? fmt(sum+fixed) : "—";
+  get("remaining").textContent = valid ? fmt(sum>available ? sum-available : available-sum) : "—";
+  get("remaining-label").textContent = better || !valid ? "Source ticks left for a strict improvement" : "Excess source ticks";
+  get("target").textContent = valid ? fmt(price) : "—";
+  get("bar-note").textContent = valid ? (percent(sum,available)+" of the source budget after fixed costs."+
+    (better ? " Unused capacity is shown in grey." : " The bar is rescaled to the proposed total.")) : "Enter one whole number in each field.";
+  get("reference").textContent = fmt(reference);
+  get("fixed").textContent = fmt(fixed);
+  get("limit").textContent = fmt(limit);
+  get("status").textContent = valid ? "Conditional ceiling in RISC-V steps" : "Check the highlighted limits";
+  get("message").textContent = valid ? (better ?
+    "This estimate would beat the Lean reference if the four limits were proved." :
+    "This estimate does not beat the Lean reference.") : "Use up to 300 decimal digits per limit. Comma groups are optional.";
+}
+function preset(key){
+  inputs.forEach((el,i) => {el.value = key === "zero" ? "0" : String(2n**BigInt(caps[key][i]));});
+  update();
+}
+document.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>preset(b.dataset.preset)));
+preset("LayerBound");
+</script>
+</body>
+</html>
