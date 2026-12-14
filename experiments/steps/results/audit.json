@@ -1,0 +1,23 @@
+{
+  "gas": {
+    "system_pairs": 15246,
+    "user_pairs": 16929,
+    "pairs": 32175,
+    "msm_calls": 198,
+    "regular": 199970082,
+    "system_per_call": 29975360,
+    "charged_precompile": 379343250,
+    "framing": 478992
+  },
+  "field_calls": 975026448,
+  "field_steps": 8171583068892,
+  "residual": 640597854399,
+  "calibration_count": 30,
+  "checks": {
+    "source_checks": 17,
+    "cpu_checks": 11,
+    "pair_checks": 2,
+    "trace_checks": 4,
+    "large_checks": 4
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "mul64x64": {
+    "offset": 12320,
+    "words": 61,
+    "normal": [
+      [
+        61,
+        0,
+        0
+      ]
+    ],
+    "static": {
+      "jalr": 1,
+      "add": 7,
+      "srli": 3,
+      "slli": 4,
+      "or": 18,
+      "sltu": 6,
+      "ori": 2,
+      "mul": 4,
+      "mulhu": 4,
+      "and": 2,
+      "xor": 2,
+      "xori": 4,
+      "lui": 4
+    }
+  },
+  "sha256_pair": {
+    "offset": 53120,
+    "words": 7476,
+    "normal": [
+      [
+        7474,
+        0,
+        0
+      ]
+    ],
+    "static": {
+      "jalr": 1,
+      "addi": 163,
+      "ld": 103,
+      "ori": 2,
+      "sb": 32,
+      "srli": 1394,
+      "slli": 1326,
+      "add": 985,
+      "xor": 1210,
+      "or": 1650,
+      "and": 254,
+      "xori": 84,
+      "lui": 152,
+      "sd": 54,
+      "lbu": 64,
+      "jal": 1,
+      "bgeu": 1
+    }
+  },
+  "bls_fp_sub_raw": {
+    "offset": 702872,
+    "words": 46,
+    "normal": [
+      [
+        46,
+        0,
+        0
+      ]
+    ],
+    "static": {
+      "jalr": 1,
+      "or": 8,
+      "sltu": 18,
+      "add": 12,
+      "xori": 6,
+      "ori": 1
+    }
+  },
+  "bls_fp_mul": {
+    "offset": 704604,
+    "words": 4530,
+    "normal": [
+      [
+        3938,
+        72,
+        1
+      ],
+      [
+        3943,
+        72,
+        1
+      ]
+    ],
+    "static": {
+      "jalr": 2,
+      "addi": 357,
+      "or": 474,
+      "bne": 1,
+      "ori": 292,
+      "jal": 293,
+      "ld": 770,
+      "sd": 801,
+      "auipc": 146,
+      "srli": 73,
+      "sub": 73,
+      "bgeu": 74,
+      "xori": 107,
+      "lui": 169,
+      "xor": 34,
+      "slli": 48,
+      "add": 408,
+      "sltu": 396,
+      "mul": 6,
+      "mulhu": 6
+    },
+    "inclusive": [
+      8376,
+      8381
+    ]
+  }
+}

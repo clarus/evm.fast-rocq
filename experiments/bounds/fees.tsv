@@ -1,0 +1,814 @@
+function	base	sites	maximum	prices
+trap_with	0	0	0	
+mem_init	0	0	0	
+alloc	2	0	0	
+heap_mark	0	0	0	
+heap_release	0	0	0	
+frame_mem_alloc	2	0	0	
+frame_mem_mark	0	0	0	
+frame_mem_release	0	0	0	
+scratch_alloc	2	0	0	
+scratch_mark	0	0	0	
+scratch_release	0	0	0	
+memcpy	0	4	1	1,1,1,1
+memzero	0	4	1	1,1,1,1
+memeq	0	4	1	1,1,1,1
+is_zero_bytes	0	1	1	1
+ld_le32	0	0	0	
+ld_le64	0	0	0	
+ld_be32	0	0	0	
+bswap64	0	0	0	
+ld_be64	1	0	0	
+st_le32	0	0	0	
+st_le64	2	0	0	
+st_be32	0	0	0	
+st_be64	3	0	0	
+input_blob	4	1	1	1
+output_write	0	1	1	1
+min	0	0	0	
+max	0	0	0	
+udivmod	1	1	1	1
+udiv	2	0	0	
+umod	2	0	0	
+ceil_log2	0	1	1	1
+u256_ws_init	3	0	0	
+u256_from_word	0	0	0	
+u256_low	0	0	0	
+u256_fits_word	0	0	0	
+u256_is_zero	0	0	0	
+u256_limb	0	0	0	
+u256_bit	1	0	0	
+u256_eq	0	0	0	
+u256_lt	0	0	0	
+u256_gt	1	0	0	
+u256_slt	0	0	0	
+u256_sgt	1	0	0	
+u256_cmp	2	0	0	
+u256_not	0	0	0	
+u256_and	0	0	0	
+u256_or	0	0	0	
+u256_xor	0	0	0	
+u256_add_carry	0	0	0	
+u256_add	0	0	0	
+u256_sub	0	0	0	
+u256_neg	0	0	0	
+mul64x64	0	0	0	
+u256_mul	7	0	0	
+u256_mul_full	16	0	0	
+nlz32	0	0	0	
+div64by32	0	1	1	1
+u256_to_digits	0	0	0	
+digits_to_u256	0	0	0	
+digits_len	0	1	1	1
+divmnu	1	9	2	2,1,1,2,1,1,1,1,1
+digits_divmod	7	2	1	1,1
+u256_divmod	13	0	0	
+u256_div	14	0	0	
+u256_mod	14	0	0	
+u256_abs	1	0	0	
+u256_sdiv	20	0	0	
+u256_smod	20	0	0	
+u256_addmod	25	0	0	
+u256_mulmod	52	0	0	
+bit_length64	0	0	0	
+u256_bit_length	4	0	0	
+u256_byte_length	5	0	0	
+u256_exp	5	1	19	19
+u256_shl	0	0	0	
+u256_shr	0	0	0	
+u256_sar	3	0	0	
+u256_signextend	6	0	0	
+u256_byte	1	0	0	
+u256_from_be	4	1	1	1
+u256_to_be32	20	0	0	
+u256_to_be_min	6	1	2	2
+sha256_init	6	0	0	
+sha256_state_init	0	0	0	
+sha256_block	0	0	0	
+sha256_finish	0	1	2	2
+sha256	10	1	2	2
+sha256_pair	0	0	0	
+keccak_init	9	0	0	
+keccak_f1600	0	1	1	1
+keccak_absorb_block	1	2	1	1,1
+keccak256	6	1	3	3
+rlp_fail	0	0	0	
+rlp_read_length	1	1	1	1
+rlp_item_header	14	0	0	
+rlp_validate_items	4	0	0	
+rlp_item_total	20	0	0	
+rlp_list_count	0	1	22	22
+rlp_item	16	0	0	
+rlp_decode_fully	18	0	0	
+_rlp_validate_items_body	0	1	19	19
+rlp_item_total_unchecked	4	0	0	
+rlp_list_to_slices	4	1	6	6
+rlp_bytes_to_word	2	1	1	1
+rlp_check_uint_bytes	2	0	0	
+rlp_be_len	0	1	1	1
+rlp_put_be	0	1	1	1
+rlp_write_header	2	0	0	
+rlp_header_len	1	0	0	
+rlp_encode_bytes	4	0	0	
+rlp_encode_word	2	0	0	
+rlp_encode_list_header	3	0	0	
+rlp_bytes_encoded_len	2	0	0	
+rlp_list_header_len	2	0	0	
+rlp_word_encoded_len	1	0	0	
+htab_new	12	0	0	
+htab_new_scratch	12	0	0	
+htab_first_diff	0	2	1	1,1
+htab_find_leaf	0	1	1	1
+htab_get	2	0	0	
+htab_has	2	0	0	
+htab_grow	12	0	0	
+htab_new_node	13	0	0	
+htab_new_leaf	15	0	0	
+htab_new_internal	14	0	0	
+htab_set	50	1	1	1
+htab_del	2	0	0	
+htab_truncate	0	1	4	4
+htab_count	0	0	0	
+htab_cap	0	0	0	
+htab_item	0	0	0	
+htab_keys	3	1	2	2
+htab_copy	16	0	0	
+htab_copy_scratch	16	0	0	
+secp256k1_init	0	0	0	
+fp_add	4	0	0	
+fp_sub	3	0	0	
+fp_neg	2	0	0	
+fp_reduce	2	0	0	
+fp_mul	4	0	0	
+fp_sqr	4	0	0	
+fp_pow	0	1	13	13
+fp_inv_fermat	1	0	0	
+mod_half	1	0	0	
+mod_sub	3	0	0	
+modinv_bin	1	3	7	7,3,3
+fp_inv	2	0	0	
+fp_sqrt	1	0	0	
+fn_mul	53	0	0	
+fn_add	26	0	0	
+fn_pow	0	1	111	111
+fn_inv_fermat	1	0	0	
+fn_inv	2	0	0	
+ec_set_infinity	0	0	0	
+ec_set_affine	0	0	0	
+ec_is_infinity	1	0	0	
+ec_double	95	0	0	
+ec_add_affine	190	0	0	
+ec_add	215	0	0	
+ec_mul	6	1	290	290
+ec_to_affine	25	0	0	
+ec_mul2	237	1	292	292
+ec_on_curve	21	0	0	
+secp256k1_decompress_r	29	0	0	
+secp256k1_recover	469	0	0	
+secp256k1_address_of_point	13	0	0	
+secp256k1_ecrecover	489	0	0	
+ssz_init	9	0	0	
+merkleize	12	3	2	1,2,2
+mix_in_length	5	0	0	
+merkleize_progressive	10	2	14	14,2
+htr_plist_chunks	17	0	0	
+pack_bytes	5	0	0	
+htr_pbytes	26	0	0	
+htr_pcontainer	18	1	1	1
+htr_bytes_vector	23	0	0	
+htr_bytes_list	27	0	0	
+htr_u64_at	2	0	0	
+ssz_fail	0	0	0	
+host_input_byte	0	0	0	
+host_input_le32	4	0	0	
+ssz_check_offsets	1	1	3	3
+precheck_host_ssz_header	58	0	0	
+ssz_split_var_list	6	1	2	2
+ssz_fixed_list_count	4	0	0	
+decode_payload	19	0	0	
+decode_requests	31	1	1	1
+decode_bytes_list	7	1	2	2
+decode_stateless_input	95	1	1	1
+decode_host_input	160	0	0	
+htr_withdrawal	51	0	0	
+htr_list_roots	19	0	0	
+htr_payload	199	2	53	28,53
+htr_deposit	73	0	0	
+htr_wdreq	69	0	0	
+htr_cons	90	0	0	
+htr_bdep	70	0	0	
+htr_bexit	66	0	0	
+htr_request_list	23	1	374	374
+htr_requests	144	0	0	
+htr_new_payload_request	382	0	0	
+serialize_result	4	0	0	
+hdr_uint_field	17	0	0	
+hdr_word_field	18	1	1	1
+hdr_u256_field	23	0	0	
+hdr_bytes_field	17	0	0	
+hdr_raw_field	17	0	0	
+decode_header	532	0	0	
+rlp_put_u256	17	0	0	
+encode_header	137	0	0	
+header_hash	147	0	0	
+validate_headers	6	2	541	541,2
+taylor_exponential	27	1	45	45
+calculate_blob_gas_price	28	0	0	
+calculate_excess_blob_gas	52	0	0	
+check_gas_limit	3	0	0	
+calculate_base_fee_per_gas	88	0	0	
+header_init	4	0	0	
+validate_header	308	0	0	
+mpt_fail	0	0	0	
+mpt_init	29	0	0	
+key_to_nibbles	0	2	1	1,1
+compact_to_nibbles	5	0	0	
+nibble_list_to_compact	0	1	1	1
+common_prefix_length	1	1	1	1
+nibbles_concat	5	0	0	
+nodedb_build	13	2	59	1,59
+nodedb_lookup	3	0	0	
+node_new_hashed	3	0	0	
+node_new_leaf	3	0	0	
+node_new_ext	3	0	0	
+node_new_branch	4	0	0	
+node_invalidate	0	0	0	
+_resolve_step	27	0	0	
+_decode_step	85	0	0	
+_decode_witness_node_body	0	1	87	87
+_decode_witness_node_mpt	2	0	0	
+_decode_witness_node	6	0	0	
+decode_witness_to_mpt	17	0	0	
+trie_walk	0	1	4	4
+trie_lookup	2	0	0	
+mpt_new	3	0	0	
+mpt_from_witness	22	0	0	
+mpt_nibble_key	15	0	0	
+mpt_get	19	0	0	
+_create_branch_from_two_leaves	13	0	0	
+_insert_into_leaf	21	0	0	
+_split_extension	14	0	0	
+_mpt_insert_node	0	1	25	25
+_collapse_branch	27	1	1	1
+_delete_ext_finish	15	0	0	
+_mpt_delete_node_body	0	2	31	31,29
+_mpt_delete_node	4	0	0	
+mpt_set	21	0	0	
+rlp_value_encoded_len	3	0	0	
+_node_rlp_begin	11	0	0	
+node_ref_len	1	0	0	
+node_hash_cached	11	0	0	
+node_write_ref	16	0	0	
+_node_rlp_finish	38	2	18	3,18
+_node_needs_rlp	0	0	0	
+_node_rlp_fill	17	2	41	41,2
+node_rlp	19	0	0	
+node_hash	30	0	0	
+mpt_root	33	0	0	
+build_mpt_indexed	40	1	26	26
+decode_account_from_leaf	101	2	1	1,1
+encode_account	34	1	1	1
+tx_scalar_item	17	0	0	
+tx_scalar_u256	23	0	0	
+tx_scalar_word	18	1	1	1
+tx_bytes_item	17	0	0	
+tx_fixed_bytes	17	0	0	
+tx_to_item	17	0	0	
+tx_list_item	17	0	0	
+decode_access_list	8	2	67	67,20
+decode_blob_hashes	8	1	20	20
+decode_authorizations	8	1	151	151
+decode_transaction_rlp	375	0	0	
+decode_transaction	376	0	0	
+tx_gas	0	0	0	
+tx_nonce	0	0	0	
+tx_to	0	0	0	
+tx_value	0	0	0	
+tx_data	0	0	0	
+tx_r	0	0	0	
+tx_s	0	0	0	
+tx_has_access_list	0	0	0	
+tx_blob_count	0	0	0	
+calculate_total_blob_gas	0	0	0	
+tx_put_u256	17	0	0	
+tx_u256_encoded_len	6	0	0	
+tx_put_to	5	0	0	
+access_list_payload_len	0	1	7	7
+tx_put_access_list	5	2	17	17,6
+tx_put_blob_hashes	4	1	6	6
+auth_payload_len	25	0	0	
+auth_list_payload_len	0	1	30	30
+tx_put_authorizations	5	1	96	96
+tx_encode_bound	2	0	0	
+tx_encode_generic	194	0	0	
+encode_transaction	195	0	0	
+get_transaction_hash	7	0	0	
+tx_signing_hash_mode	204	0	0	
+signing_hash_pre155	205	0	0	
+signing_hash_155	205	0	0	
+signing_hash_2930	205	0	0	
+signing_hash_1559	205	0	0	
+signing_hash_4844	205	0	0	
+signing_hash_7702	205	0	0	
+tx_chain_id	4	0	0	
+signature_recovery_parameters	1247	0	0	
+recover_transaction_public_key	1723	0	0	
+sender_address_from_public_key	13	0	0	
+recover_sender	1748	0	0	
+recover_sender_with_chain_id	1743	0	0	
+count_tokens_in_data	0	1	1	1
+calculate_intrinsic_cost	3	1	1	1
+validate_transaction	5	0	0	
+state_init	134	0	0	
+state_fresh_tx	107	0	0	
+jset	59	0	0	
+jdel	11	0	0	
+state_snapshot	0	0	0	
+state_restore	0	1	52	52
+sk_make	2	0	0	
+acct_new	3	0	0	
+acct_empty	4	0	0	
+acct_copy	4	0	0	
+record_pre_state_read	51	0	0	
+ws_account_leaf	15	0	0	
+ws_get_account_optional	121	0	0	
+ws_storage_root_of	122	0	0	
+ws_storage_trie	72	0	0	
+ws_get_storage	236	0	0	
+ws_get_code	5	0	0	
+ws_account_has_storage	124	0	0	
+get_pre_state_account_optional	228	0	0	
+get_pre_state_account	234	0	0	
+get_account_optional	283	0	0	
+get_account	289	0	0	
+get_code	67	0	0	
+stor_lookup	6	0	0	
+get_storage	357	0	0	
+get_storage_original	299	0	0	
+get_transient_storage	6	0	0	
+account_exists	284	0	0	
+account_has_storage	183	0	0	
+account_deployable	475	0	0	
+acct_is_empty	2	0	0	
+account_exists_and_is_empty	287	0	0	
+is_account_alive	287	0	0	
+set_account	60	0	0	
+set_storage	423	0	0	
+destroy_storage	15	1	56	56
+destroy_account	77	0	0	
+modify_state_commit	142	0	0	
+clear_account_preserving_balance	454	0	0	
+mark_account_created	51	0	0	
+set_transient_storage	79	0	0	
+move_ether	879	0	0	
+create_ether	439	0	0	
+set_account_balance	438	0	0	
+increment_nonce	438	0	0	
+set_code	512	0	0	
+htab_union_into	0	1	53	53
+merge_tx_into_block	5	1	70	70
+track_ancestor_access	0	0	0	
+lst_new	6	0	0	
+lst_new_scratch	6	0	0	
+lst_push	4	0	0	
+bal_init	42	0	0	
+bal_ensure_account	104	0	0	
+lst_upsert_idx	5	1	1	1
+add_storage_write	172	0	0	
+add_storage_read	156	0	0	
+add_balance_change	111	0	0	
+add_nonce_change	110	1	1	1
+add_code_change	111	0	0	
+add_touched_account	105	0	0	
+get_pre_tx_account	177	0	0	
+get_pre_tx_storage	296	0	0	
+idx_start_account	246	0	0	
+idx_start_storage	364	0	0	
+bal_list_remove_idx	0	1	2	2
+bal_remove_change	4	0	0	
+remove_storage_write	10	0	0	
+update_builder_from_tx	0	3	654	654,2,541
+incorporate_tx_into_block	7	0	0	
+bal_sort_gt	0	1	1	1
+sort_elems	6	5	3	1,1,3,2,2
+sorted_keys32	11	0	0	
+bal_encode_account	99	7	50	50,30,4,24,30,15,17
+build_block_access_list_rlp	24	6	159	159,108,4,2,1,104
+validate_block_access_list_gas_limit	3	2	5	2,5
+sat_word	0	0	0	
+add_sat	0	0	0	
+ceil32	1	0	0	
+words_of	2	0	0	
+to_address_masked	9	0	0	
+address_to_u256	5	0	0	
+is_valid_delegation	0	0	0	
+check_gas	0	0	0	
+charge_gas	0	0	0	
+charge_state_gas	1	0	0	
+credit_state_gas_refund	1	0	0	
+frame_state_gas_used	0	0	0	
+refill_frame_state_gas	0	0	0	
+stack_pop	0	0	0	
+stack_push	4	0	0	
+stack_push_word	5	0	0	
+stack_push_bool	5	0	0	
+memory_gas_cost	5	0	0	
+extend_memory_cost1	20	0	0	
+extend_memory_cost2	42	0	0	
+extend_memory	5	0	0	
+charge_with_memory	29	0	0	
+buffer_read	2	0	0	
+compute_jumpdests	4	1	1	1
+is_valid_jumpdest	0	0	0	
+msg_new	4	0	0	
+msg_new_scratch	4	0	0	
+frame_new	39	0	0	
+pc_add	0	0	0	
+cur_msg	0	0	0	
+require_not_static	0	0	0	
+is_warm_address	3	0	0	
+warm_address	51	0	0	
+access_gas_cost	4	0	0	
+warm_after_charge	52	0	0	
+op_add	10	0	0	
+op_mul	17	0	0	
+op_sub	10	0	0	
+op_div	24	0	0	
+op_sdiv	30	0	0	
+op_mod	24	0	0	
+op_smod	30	0	0	
+op_addmod	36	0	0	
+op_mulmod	63	0	0	
+op_exp	21	0	0	
+op_signextend	17	0	0	
+op_lt	11	0	0	
+op_gt	12	0	0	
+op_slt	11	0	0	
+op_sgt	12	0	0	
+op_eq	11	0	0	
+op_iszero	10	0	0	
+op_and	9	0	0	
+op_or	9	0	0	
+op_xor	9	0	0	
+op_not	8	0	0	
+op_byte	13	0	0	
+op_shl	11	0	0	
+op_shr	11	0	0	
+op_sar	14	0	0	
+op_clz	14	0	0	
+op_keccak	59	0	0	
+op_stop	1	0	0	
+op_jump	3	0	0	
+op_jumpi	6	0	0	
+op_pc	8	0	0	
+op_gas	8	0	0	
+op_jumpdest	2	0	0	
+op_mstore	55	0	0	
+op_mstore8	34	0	0	
+op_mload	43	0	0	
+op_msize	8	0	0	
+op_mcopy	68	0	0	
+op_pop	3	0	0	
+op_push	20	0	0	
+op_dup	7	0	0	
+stack_swap_positions	0	0	0	
+op_swap	3	0	0	
+code_imm	0	0	0	
+decode_single	0	0	0	
+op_dupn	9	0	0	
+op_swapn	5	0	0	
+op_exchange	5	0	0	
+log_append	5	0	0	
+op_log	57	1	23	23
+is_warm_storage_key	6	0	0	
+warm_storage_key	54	0	0	
+op_sload	449	0	0	
+op_sstore	1183	0	0	
+op_tload	36	0	0	
+op_tstore	106	0	0	
+op_address	13	0	0	
+op_balance	366	0	0	
+op_origin	13	0	0	
+op_caller	13	0	0	
+op_callvalue	7	0	0	
+op_calldataload	22	0	0	
+op_calldatasize	8	0	0	
+copy_from_buffer	42	0	0	
+op_calldatacopy	43	0	0	
+op_codesize	8	0	0	
+op_codecopy	43	0	0	
+op_gasprice	7	0	0	
+ext_code_of	358	0	0	
+op_extcodesize	436	0	0	
+op_extcodecopy	470	0	0	
+op_returndatasize	8	0	0	
+op_returndatacopy	41	0	0	
+op_extcodehash	374	0	0	
+op_selfbalance	297	0	0	
+block_env	0	0	0	
+op_basefee	8	0	0	
+op_blobhash	14	0	0	
+op_blobbasefee	37	0	0	
+op_blockhash	22	0	0	
+op_coinbase	14	0	0	
+op_timestamp	9	0	0	
+op_number	9	0	0	
+op_gaslimit	9	0	0	
+op_chainid	9	0	0	
+op_prevrandao	13	0	0	
+op_slotnum	9	0	0	
+evm_init	32	1	1	1
+emit_transfer_log	42	0	0	
+op_return	32	0	0	
+op_revert	32	0	0	
+op_selfdestruct	1919	0	0	
+get_delegated_code_address	1	0	0	
+recover_authority	538	0	0	
+calculate_delegation_cost	368	0	0	
+validate_authorization_checks	359	0	0	
+set_delegation	129	1	2613	2613
+prepare_dispatch	1317	0	0	
+compute_contract_address	31	0	0	
+set_retdata	4	0	0	
+child_message	5	0	0	
+frame_open	44	0	0	
+frame_halt	0	0	0	
+frame_exception	2	0	0	
+frame_start	224890	0	0	
+start_child	225445	0	0	
+generic_create	227458	0	0	
+op_create	227823	0	0	
+calculate_message_call_gas	4	0	0	
+generic_call	225466	0	0	
+op_call	226966	0	0	
+op_callcode	226676	0	0	
+op_delegatecall	226383	0	0	
+compute_create2_contract_address	25	0	0	
+op_create2	227552	0	0	
+op_staticcall	226383	0	0	
+op_dispatch	1366693	0	0	
+precompile_index	1	0	0	
+pre_ecrecover	524	0	0	
+pre_sha256	18	0	0	
+rmd_f	0	0	0	
+rmd_k	0	0	0	
+rmd_kp	0	0	0	
+ripemd160_block	0	2	5	1,5
+ripemd160	7	2	2	2,2
+pre_ripemd160	16	0	0	
+pre_identity	4	0	0	
+fe_set_one	1	0	0	
+fe_set_zero	1	0	0	
+ecp_set_inf	6	0	0	
+fq_mul	2	0	0	
+fq_to_mont	3	0	0	
+fq_add	3	0	0	
+bn254_parse_g1	43	0	0	
+fe_is_zero	1	0	0	
+fq_sub	3	0	0	
+fq2_mul	20	0	0	
+fq_mul_small	1	1	9	9
+fq12_reduce	0	1	13	13
+fq12_mul	7	2	8	1,8
+fe_mul	32	0	0	
+fe_eq	1	0	0	
+fq12_sqr	7	2	12	12,8
+fe_sqr	41	0	0	
+fe_mul_small	0	1	3	3
+fe_sub	0	1	5	5
+ecp_double	434	0	0	
+ecp_add	981	0	0	
+fq_inv	5	0	0	
+fq_from_mont	3	0	0	
+bn254_g1_to_bytes	64	0	0	
+bn254_g1_add	1145	0	0	
+pre_alt_bn128_add	1158	0	0	
+ecp_mul	22	1	1420	1420
+bn254_g1_mul	143	0	0	
+pre_alt_bn128_mul	156	0	0	
+bn254_init	6	0	0	
+fe_add	0	1	5	5
+bn254_parse_g2	124	0	0	
+ecp_is_inf	2	0	0	
+fq12_twist	1	1	7	7
+fq12_cast	1	0	0	
+fq_neg	2	0	0	
+fe_neg	0	1	4	4
+ecp_linefunc	520	0	0	
+fq12_frob	0	1	36	36
+bn254_miller_raw	2090	1	4027	4027
+fq_poly_deg	0	1	2	2
+fq_poly_submul	0	1	8	8
+fq12_inv	34	4	11	11,6,3,4
+fq12_pow_words	2	1	17	17
+bn254_pairing_check	94	1	2343	2343
+pre_alt_bn128_pairing_check	102	0	0	
+modexp_gas	6	0	0	
+bn_from_be	0	2	1	1,1
+bn_divmnu	1	9	2	2,1,1,2,1,1,1,1,1
+bn_mod	5	0	0	
+be_top_bit	0	1	2	2
+bn_mul	0	3	1	1,1,1
+bn_to_be	0	1	1	1
+modexp	41	1	15	15
+pre_modexp	106	0	0	
+blake2_g	0	0	0	
+blake2b_f	2	2	9	9,1
+pre_blake2f	15	3	4	1,1,4
+g1_set_inf	0	0	0	
+bls_fp_from_be48	0	0	0	
+bls_fp_is_zero	0	0	0	
+bls_fp_lt_raw	0	0	0	
+bls_fp_sub_raw	0	0	0	
+bls_fp_mul	73	0	0	
+bls_fp_to_mont	74	0	0	
+bls_fp_sqr	74	0	0	
+bls_fp_add_raw	0	0	0	
+bls_fp_add	2	0	0	
+bls_fp_pow	0	1	149	149
+bls_fp_eq	0	0	0	
+bls_fp_from_mont	74	0	0	
+bls_fp_is_high	76	0	0	
+bls_fp_neg	2	0	0	
+kzg_decompress_g1	394	0	0	
+g1_is_inf	1	0	0	
+g1_copy	1	0	0	
+bls_fp_sub	2	0	0	
+g1_double	863	0	0	
+g1_add	1932	0	0	
+g1_mul	13	1	2798	2798
+g1_subgroup_check	21	0	0	
+kzg_load_g1	421	0	0	
+fp2_copy	1	0	0	
+fp2_set_one	0	0	0	
+kzg_neg_scalar	7	0	0	
+fp2_set_zero	1	0	0	
+g2_set_inf	4	0	0	
+fp2_sqr	157	0	0	
+fp2_add	6	0	0	
+fp2_mul	237	0	0	
+fp2_sub	6	0	0	
+g2_double	2414	0	0	
+fp2_is_zero	0	0	0	
+g2_is_inf	1	0	0	
+g2_copy	1	0	0	
+fp2_eq	2	0	0	
+g2_add	5667	0	0	
+g2_mul	12	1	8084	8084
+fp2_neg	6	0	0	
+g2_neg	11	0	0	
+fp6_set_one	5	0	0	
+fp6_set_zero	1	0	0	
+fp12_set_one	8	0	0	
+bls_fp_shr1	0	0	0	
+bls_fp_half_can	2	0	0	
+bls_fp_inv_raw	1	3	6	6,5,5
+bls_fp_inv	76	0	0	
+g1_normalize	226	0	0	
+fp2_inv	381	0	0	
+g2_normalize	867	0	0	
+fp2_mul_xi	6	0	0	
+fp6_mul	2203	0	0	
+fp6_add	21	0	0	
+fp6_sub	21	0	0	
+fp6_mul_v	18	0	0	
+fp12_mul	6746	0	0	
+pair_doubling_step	2160	0	0	
+fp2_scale	148	0	0	
+pair_ell	7053	0	0	
+pair_addition_step	3112	0	0	
+fp6_copy	1	0	0	
+fp6_neg	21	0	0	
+fp12_conj	24	0	0	
+pair_miller_loop	47	1	26130	26130
+pair_accumulate	7905	0	0	
+fp6_inv	3059	0	0	
+fp12_inv	11944	0	0	
+fp2_conj	3	0	0	
+fp12_frob	1214	0	0	
+fp12_copy	1	0	0	
+fp12_pow_absx	21	1	13495	13495
+fp12_exp_x	47	0	0	
+fp12_final_exp	85835	0	0	
+fp12_is_one	15	0	0	
+kzg_verify	109364	0	0	
+kzg_point_evaluation_exec	110270	0	0	
+pre_kzg_point_evaluation	110275	0	0	
+bls_fp_decode64	78	0	0	
+g1_on_curve	228	0	0	
+g1_decode	389	0	0	
+bls_fp_to_be48	24	0	0	
+bls_fp_encode64	101	0	0	
+g1_encode	436	0	0	
+bls_g1_add_exec	3159	0	0	
+pre_bls_g1_add	3164	0	0	
+bls_g1_msm_discount	0	0	0	
+bls_g1_msm_exec	448	1	2367	2367
+pre_bls_g1_msm	458	0	0	
+g2_on_curve	572	0	0	
+g2_decode	894	0	0	
+g2_encode	1281	0	0	
+bls_g2_add_exec	8749	0	0	
+pre_bls_g2_add	8754	0	0	
+bls_g2_msm_discount	0	0	0	
+g2_subgroup_check	20	0	0	
+bls_g2_msm_exec	1293	1	6605	6605
+pre_bls_g2_msm	1303	0	0	
+bls_pairing_exec	85873	1	9239	9239
+pre_bls_pairing	85880	0	0	
+swu_sqrt_division_fp	451	0	0	
+bls_fp_sgn0	75	0	0	
+swu_g1	1959	0	0	
+iso_horner_fp	0	1	152	152
+iso_map_g1	453	1	75	75
+map_fp_to_g1	2433	0	0	
+bls_map_fp_to_g1_exec	2959	0	0	
+pre_bls_map_fp_to_g1	2964	0	0	
+fp2_pow	13	1	397	397
+swu_sqrt_division_fp2	975	2	645	239,645
+fp2_sgn0	153	0	0	
+swu_g2	5699	1	645	645
+iso_horner_fp2	12	1	484	484
+iso_map_g2	1650	0	0	
+map_fp2_to_g2	7369	0	0	
+bls_map_fp2_to_g2_exec	8819	0	0	
+pre_bls_map_fp2_to_g2	8824	0	0	
+p256_fp_reduce	2	0	0	
+p256_fp_sqr	3	2	3	2,3
+p256_fp_mul	3	2	3	2,3
+p256_fp_add	4	0	0	
+p256_fp_sub	3	0	0	
+p256_on_curve	32	0	0	
+p256_set_infinity	0	0	0	
+p256_ec_double	109	0	0	
+p256_set_affine	0	0	0	
+p256_ec_add_affine	193	0	0	
+p256_ec_mul2	12	1	503	503
+p256_verify	190	0	0	
+pre_p256verify	219	0	0	
+run_precompile	223958	0	0	
+frame_prologue	224886	0	0	
+frame_epilogue	1	0	0	
+rollback_child_access	2	0	0	
+incorporate_child_on_error	0	0	0	
+incorporate_child_on_success	2	1	7	7
+finish_child	549	0	0	
+run_frames	0	1	1367253	1367253
+depth0_prepare	1449	0	0	
+process_message	226394	0	0	
+create_finish	523	0	0	
+process_create_message	227431	0	0	
+process_message_call	227913	0	0	
+ripemd160_init	12	0	0	
+blake2_init	9	0	0	
+p256_fp_inv	2	0	0	
+p256_ec_to_affine	21	0	0	
+bn254_pairing	2170	0	0	
+bls_consts_init	3	0	0	
+bls_fp_dbl	3	0	0	
+fp2_dbl	7	0	0	
+fp12_sqr	6747	0	0	
+g1_neg	3	0	0	
+bls_lib_init	4	0	0	
+bls_precompiles_init	8	0	0	
+add_to_bloom	12	1	1	1
+logs_bloom	1	2	14	14,14
+rlp_finish_list	8	0	0	
+logs_encoded_bound	0	1	1	1
+encode_logs	9	2	29	29,6
+encode_receipt	36	0	0	
+withdrawal_rlp_len	9	0	0	
+encode_withdrawal_rlp	26	0	0	
+encode_execution_requests	3	1	5	5
+compute_requests_hash	16	1	12	12
+extract_deposit_data	38	0	0	
+cache_get_root	126	0	0	
+compute_state_root	87	5	293	293,1,63,241,192
+addr_from_words	9	0	0	
+fork_init	118	1	1	1
+block_rlp_length	149	2	11	4,11
+payload_header	296	1	28	28
+tx_is_blob	0	0	0	
+tx_is_setcode	0	0	0	
+fee_mul	17	0	0	
+is_valid_versioned_hashes	0	2	379	379,2
+te_new	4	0	0	
+process_unchecked_system_transaction	228431	0	0	
+process_checked_system_transaction	228902	0	0	
+check_transaction	437	1	1	1
+udiv_small5	3	0	0	
+process_transaction	233126	9	457	1,1,3,52,52,52,6,1,457
+process_withdrawals	116	1	449	449
+requests_append	4	0	0	
+process_general_purpose_requests	915640	2	46	1,46
+execute_block	1373096	1	233505	233505
+run_attempt	1374034	1	1	1
+attempt_l1	1374035	0	0	
+attempt_l2	1374036	0	0	
+attempt_l3	1374037	0	0	
+attempt_l4	1374038	0	0	
+attempt_l5	1374039	0	0	
+attempt_l6	1374040	0	0	
+attempt_l7	1374041	0	0	
+verify_stateless_new_payload	1374042	0	0	
+main	1374868	0	0	

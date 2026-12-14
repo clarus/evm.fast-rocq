@@ -1,0 +1,4 @@
+{"id": 106, "steps": 2189469060, "class_name": "accepted", "output": "ff754b2b8cecc1b13d0fa98a0c43993d890ee24d45ca7d45422d0c0305005474", "direct_s": 4.80577, "trace_s": 9.49258, "hits": 14, "misses": 2, "steps_reused": 1911335209}
+{"id": 108, "steps": 2750716362, "class_name": "rejected", "output": "a0cbfa3c4750a1988a4da71a2cb4e485d105c2f5a3f2de91b2b90236b2ebccb1", "direct_s": 4.83388, "trace_s": 43.5227, "hits": 12, "misses": 12, "steps_reused": 1373876796}
+{"id": 107, "steps": 13130171453, "class_name": "accepted", "output": "3cb0c06156915748876b25e529d6a6b70336fdcc0e0b3c6bdb77981b8647cedf", "direct_s": 25.8321, "trace_s": 60.4885, "hits": 84, "misses": 12, "steps_reused": 11468011254}
+{"id": 110, "steps": 35010134585, "class_name": "accepted", "output": "772db13ffd1916d9bce567dc3ddac98a6d17d20c9b8ffbf5dac51e205ef95a52", "direct_s": 82.063, "trace_s": 9.99035, "hits": 254, "misses": 2, "steps_reused": 34677081649}

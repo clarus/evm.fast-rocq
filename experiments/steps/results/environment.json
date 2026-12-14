@@ -1,0 +1,25 @@
+{
+  "repository": "fd1d3acc20516a573332e3872d4667f51494fb53",
+  "members": [
+    "034bb5a1ed0b757082768d5406206bd2f8e31b7c reference/flapjack (034bb5a1)",
+    " b3831bc501713e27b9f6974a5eb3cd0b1ca0d2c2 reference/init-e (b3831bc50)",
+    " afcbc45e1c74c2d296e032b5606dd977a304e8ad reference/riscv-zkvm (afcbc45)",
+    " 52220d8e7efa464a0fa04c8511593c907652905f vendor/galette (52220d8)"
+  ],
+  "platform": "Linux x86_64",
+  "cpu": "Intel(R) Xeon(R) CPU E3-1270 v6 @ 3.80GHz",
+  "gcc": "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+  "python": "3.14.10",
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "rocq": "The Rocq Prover, version 9.3.0\ncompiled with OCaml 5.5.2",
+  "dune": "3.24.2",
+  "extraction": "847c84a8fb8801c4239af160699d955e37102da5",
+  "sha256": {
+    "submission/rom.bin": "2ce35ede086b882d8ab68c4b1a1486919a5f4e475cffeaf43b0a85c59f78ce6d",
+    "reference-lock.json": "e4b214444651d3f777f776248ab231d6af195b762f7691b227e04d5d9851b993",
+    ".artifacts/step-data/fixtures_zkevm.tar.gz": "42fa627e2e262b109ce29d255fb9c11baa297246f759c6edaf0e58f58d4aa205",
+    ".artifacts/step-data/converter.py": "537aef7b861a6c8d57467975581a706b5bfcb5b247b3a93e97253fbabd947c19",
+    ".artifacts/step-data/inputs/manifest.tsv": "114bdee6f531da71ab98cb93c7195ec36b75f8f9dd770800a5c2ef8a0cc0974c",
+    ".artifacts/step-data/tectonic.tar.gz": "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7"
+  }
+}

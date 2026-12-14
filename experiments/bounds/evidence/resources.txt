@@ -1,0 +1,12 @@
+evmfast.slice
+memory.max 9499996160
+memory.high 9099997184
+memory.swap.max 0
+memory.peak 9328967680
+memory.events low 0
+high 115187
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0

@@ -1,0 +1,309 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{142E43}
+\definecolor{muted}{HTML}{455F73}
+\definecolor{teal}{HTML}{007B76}
+\definecolor{orange}{HTML}{AD451F}
+\definecolor{pale}{HTML}{EDF5F4}
+\definecolor{rulegray}{HTML}{C8D6DE}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={Proving a step bound for evm.fast | evm.fast Rocq},pdfauthor={Rocq execution bound study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@study{
+  \def\@oddhead{\small\sffamily\color{muted}\textbf{evm.fast}\enspace / \enspace Rocq software guest\hfil Execution bounds\enspace / \enspace 14 December 2026}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{muted}ROM \texttt{2ce35ede086b}\enspace / \enspace Proofs and measurements\hfil\textbf{\thepage}\enspace / \enspace 10}
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{study}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\chapterpage}[2]{\clearpage\eyebrow{#1}\titleline{#2}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nobreak}
+\newcommand{\capline}[2]{\par{\small\color{muted}\sffamily\textbf{#1}\enspace #2\par}}
+\newcommand{\aside}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\pic}[2]{\par\noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par}
+\newcommand{\tbl}[1]{\par\begingroup\small\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\finishtab}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\repo}[2]{\href{https://github.com/Layr-Labs/evm.fast-rocq/blob/fd1d3acc20516a573332e3872d4667f51494fb53/#1}{#2}}
+\newcommand{\guest}[2]{\repo{source/stateless-pancaketh/Guest/guest-software.pp.pnk\#L#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanapi}{https://api.yukon.org/api/benchmarks/6233fccb-45f5-4d4f-a089-fa870a631b7e}
+\newcommand{\rocqapi}{https://api.yukon.org/api/benchmarks/6d5b70a5-625e-4d9b-84ed-a6e0760ba928}
+\newcommand{\Kref}{K_{\mathrm L}}
+\newcommand{\Kstar}{K_\star}
+\newcommand{\Bstar}{B_\star}
+\begin{document}
+\color{ink}
+\eyebrow{01 \quad FINDINGS \quad / \quad 14 DECEMBER 2026}
+\titleline{Proving a step bound for evm.fast}
+{\sffamily\large\color{muted}Eight hours of Rocq proof development on the fixed RISC-V guest\par}
+
+\aside{\textbf{The record remains open.} The unchanged program has a finite least execution bound. I proved this in Rocq and derived a numerical ceiling of $2^{251256143873}$ steps. That number has over 75 billion decimal digits. The useful result for a record attempt is a much tighter conversion from source ticks to target steps.}
+
+\topic{A quantitative result for the existing compiler}
+Write $b$ for a bound on the number of clock ticks consumed by the guest's Pancake entry procedure over the challenge inputs. The implication below abbreviates the issued \repo{theories/InitE/Challenge.v}{\code{Certificate}} definition.
+\[
+ \mathrm{EntryBudget}(b)\quad\Longrightarrow\quad
+ \mathrm{Certificate}(P(b)),\qquad P(b)=5\,072\,256\,b+5\,186\,101 .
+\]
+No further compiler premise is needed. This moves the remaining numerical problem to the source program. I left the ROM, Galette, the theorem and the submission unchanged.
+
+\tbl{lr}
+Quantity & RISC-V steps or source ticks, as marked\\ \midrule
+\href{\leanapi}{Lean record} $\Kref$, steps & $4\,742\,878\,338\,226\,802\,743\,171\,638\,543\,342\,138\,896$\\
+\href{\rocqapi}{Rocq public claim}, steps & $\infty$\\
+Largest $b$ with $P(b)<\Kref$, ticks & $935\,062\,886\,854\,843\,829\,485\,664\,474\,217$\\
+Largest observed rejection, steps & $8\,812\,180\,923\,345$\\
+Largest observed acceptance, steps & $8\,812\,180\,923\,291$\\
+\finishtab
+\capline{Table 1.}{Public claims rechecked on 14 December. The last two rows come from the earlier two-hour benchmark and include guarded trace reuse.}
+
+\topic{What the comparison means}
+The Lean calculation uses $b=171\,504\,882\,327\,449\,394\,932\,453\,567\,860$. At this same input the new arithmetic gives an 81.66\% reduction.
+\[
+ P(b)=869\,916\,668\,414\,699\,158\,142\,507\,204\,304\,478\,261 .
+\]
+This is a \textbf{conditional} certificate. The Lean proof of that source budget has not been transported to the Rocq semantics.
+
+A record attempt needs a coarse upper bound on the work of hashing and validation. Approaching the measurements also requires much tighter pricing of frequently repeated arithmetic. 
+
+\capline{Reading guide.}{Pages 2--3 give the semantics and finite bound, pages 4--6 derive the cost inequalities, pages 7--8 compare measurements and identify the remaining proof, page 9 examines a native path and page 10 documents the checks.}
+
+\chapterpage{02 \quad SEMANTICS}{What is being maximized?}
+The challenge counts steps in Galette's target evaluator. Host elapsed time includes emulator, proof and compilation costs and has no role in this execution bound. Gas determines eligibility. It does not directly count target steps.
+
+\topic{Quantifiers and outcomes}
+For a byte list $i$, the \repo{theories/Guest/GasLimit.v}{gas reader} follows two little-endian offsets. The issued theorem considers inputs whose declared limit is at most 200 million, whose source semantics terminate with outcome $o$ and events $e$, and whose outcome is covered. The definition of \repo{theories/InitE/Observations.v}{coverage} excludes resource-limit outcomes and certain traps, including failed trap calls of configuration lengths 1, 6 and 7.
+
+An acceptance requires a normal halt and the value 1 at output offset 32. The target must accept and match all 65,536 observable output bytes. For a covered rejection the target must also be covered and reject. This explains why two inputs with nearly identical costs need different correctness checks.
+
+Let $T(i,o,e)$ be the least fuel at which the target halts with a matching observation. A qualifying source run gives a zero-residual witness $s,k$ after declaration evaluation. This means executing the entry call from $s$ with clock $k$ consumes all $k$ ticks. The compiler proof supplies a matching target halt within $P(k)$.
+\[
+  \Kstar=\max_{i,o,e} T(i,o,e)=\max(K_{\rm accept},K_{\rm reject}).
+\]
+The maximum of an empty class is defined to be zero. Every nonempty class has a witness attaining its maximum. The proof does not assume that both classes have members.
+
+\topic{Three different kinds of result}
+\tbl{ll}
+Rocq theorem & Meaning\\ \midrule
+\code{ExactMaximum.least_certificate} & A certificate at the symbolic natural $\Kstar$\\
+\code{ExactMaximum.characterize} & A finite $b$ works exactly when $\Kstar\leq b$\\
+\code{SlimScore.certificate4} & A certificate at $P(\Bstar)$, the source envelope\\
+\code{Explicit.explicit_bound} & A certificate at an explicit power of two\\
+\code{CompleteInputs.combined_bound} & Minimum of source and target ceilings\\
+\finishtab
+\capline{Table 2.}{The natural $\Bstar$ is the maximum of the qualifying minimal source clocks in \code{Uniform.v}. Both $\Bstar$ and $\Kstar$ use classical selection. Neither was evaluated to a decimal.}
+
+\topic{A lower bound that is independent of the measurements}
+The bootstrap comprises 3 initial assembly operations, 4,606 iterations of 5 operations, and 32 tail operations. Pricing each operation by at least one step and at most its encoded length gives $23\,065\leq a\leq23\,077$. A clock shift carries the full machine state to the endpoint. At $a$ steps no fuel remains for the guest.
+
+\aside{\code{CompactReport.unconditional} proves timeout at 23,065 steps on every input. Hence every qualifying input needs at least 23,066 steps. The benchmark counted 23,077 bootstrap steps. The proof allows the whole interval.}
+
+\chapterpage{03 \quad FINITE STATE}{How an unbounded input becomes finite}
+\topic{The visible prefix and the gas reader}
+An input list can be arbitrarily long. The host input window is $2^{27}$ bytes. Eight reserved bytes and an eight-byte length leave $V=134\,217\,712$ payload bytes. The length word wraps modulo $2^{64}$. Simply truncating the input would change the word and could also change the declared gas.
+
+\code{PrefixGas.monotone} proves that extending a list never reduces the gas reading. When an offset is incomplete the previous gas field lies beyond the old list and reads as zero. Once both offsets are fixed, appending bytes can only increase the unsigned field. Appending zeros leaves it unchanged.
+
+For each input there is a representative $p$ followed by $n$ zeros, with $|p|=V$ and $0\leq n<2^{64}$. It has identical guest memory and no larger declared gas. Short inputs can be extended by $2^{64}$ zeros before splitting. \code{Grid.equivalent} avoids constructing that padding by using a payload and a separate length word. All such pairs can be realized.
+
+\aside{The sufficient list has $256^V\,2^{64}=2^{1\,073\,741\,760}$ entries. The unrestricted, accepted and rejected maxima are each preserved. This finite reduction is useful for proofs. An exhaustive search would be impractical.}
+
+\topic{Bounding time independently of the source clock}
+A target execution accumulates an unbounded event history. The proof shows that two histories with the same machine, current host memory and recorded oracle give the same future halt status. It also proves preservation of the unchanged fields of the reduced RISC-V state. The remaining information fits the following count.
+\tbl{lr}
+Components that may vary & Bits in the cover\\ \midrule
+Program memory, 31,272,665,088 byte positions & 250,181,320,704\\
+Host input and output, 134,283,264 mapped bytes & 1,074,266,112\\
+General registers, $256\times32\times64$ & 524,288\\
+PC and skip fields, $2\times256\times64$ & 32,768\\
+Choice of preserved state fields & 1\\ \midrule
+Total & 251,256,143,873\\
+\finishtab
+\capline{Table 3.}{The cover includes unreachable combinations. \code{TotalHost} shows shared writes retain mapped bytes. The actual event trace is retained in the final matching execution.}
+
+The least distance to a non-timeout result is unique for each reduced state. A run with least distance $n$ visits distances $n,n-1,\ldots,1$. They must occupy distinct states, so $n$ is at most the size of the cover. Evaluator monotonicity recovers the identical halt and post-state at the shorter clock.
+
+\code{Exhaustive} gives a bisection on that finite interval. \code{WitnessMax} bounds $\Kstar$ by the maximum over \emph{all} gas-eligible native halts, counting a nonhalting input as zero. This upper bound can include inputs outside source coverage.
+
+\chapterpage{04 \quad COMPILATION}{Where the multiplier comes from}
+For a source clock $k$, each row bounds the next evaluator. The proof charges calls, continuations, escaping exceptions, loop restarts and initialization. All products use unbounded naturals.
+\tbl{ll}
+Layer & Proven allowance\\ \midrule
+Global allocation and wrapper & $k+1$\\
+Crep through optimized Word & $37(k+1)$\\
+Word to initial Stack & $4\cdot37(k+1)$\\
+Stack calls and setup & $w=222(k+1)+1$\\
+Stack to Lab & $\ell=3\,808(w-1)+2(3\,807+3\,757)$\\
+Lab to target, with bootstrap & $6\ell+23\,077$\\
+\finishtab
+\capline{Table 4.}{The factor 222 is $37\cdot4\cdot3/2$. Rearranging yields $P(k)$. This is an upper bound on target steps, with no change to the executable.}
+\pic{.94}{slope}
+\capline{Figure 1.}{Slope of the clock conversion. For the two intermediate formulas the plotted slope ignores integer rounding. The reference line comes from the fixed Lean solution.}
+
+\topic{Why the charges can be reduced}
+\textbf{Crep.} A reserve attached to each procedure pays for its continuation and argument comparisons. An entry can use credit paid by the caller. A repeated loop must pay again. \code{BankConcrete} checks the resulting inequalities on the compiled program and yields a factor of 37.
+
+\textbf{Word.} Two units cover shared work on repeated segments. Labels 66 and 90 receive one additional unit on entry. An allowance for an escaping exception completes the factor of four. \code{SlimTarget} checks the actual table. On the next pass only eight sites need the extra call charge, allowing the factor $3/2$.
+
+\textbf{Target.} The initialization proof checks register and memory relations, stack space, code installation, label removal, the 979,140 bytes of native code and 15 shared-memory descriptors. Removing skips preserves the budget. The maximum width of an emitted Lab operation is six RISC-V instructions.
+
+\aside{The reference expression is $27\,654\,480b+29\,126\,096$. \code{RecordProof.relative} checks $10\,000 P(b)\leq1\,835 P_{\rm Lean}(b)$ for every natural $b$. This comparison holds at a shared numerical input. Proving that input admissible in Rocq is a separate task.}
+
+\chapterpage{05 \quad STATIC COSTS}{What needs to be paid repeatedly?}
+\topic{A function's entry cost can exceed a loop budget}
+A single ceiling of 7,313 Stack units was driven by \code{sha256_pair}. A caller can pay the excess each time it transfers control to that procedure. The repeated part of a loop cannot spend an entry allowance twice. The revised check requires every entry to fit $3\,807+p_f$, and every loop body to fit 3,807, including charges for its own calls.
+\pic{1}{premiums}
+\capline{Figure 2.}{The six largest entry premiums. Only 18 of 820 procedures need a premium. Direct calls pay the corresponding premium. An indirect transfer allows the maximum of 3,757.}
+
+The largest loop charge is 3,806, in \code{merkleize_progressive}. Reducing the base to 3,806 in the same search increased the propagated charges to 3,809 for that loop. This identifies a limitation of that pricing scheme. No global optimum is claimed.
+
+\topic{The cost of decoding the input}
+\pic{.97}{decoder}
+\capline{Figure 3.}{Upper bounds for \code{decode_host_input}. The largest change follows from proving the range of offsets returned by the real decoder. Values are safe allowances across inputs, including failure paths.}
+
+An unsigned 32-bit offset divided by four bounds the number of entries by $2^{30}-1$. The proof tracks this bound through returned records. A failing list iteration exits, so it can be charged once. Specializing the header list to at most 256 elements lowers its call allowance to 521 ticks. The final table prices 358 of 813 functions. Its unpriced entries are left open.
+
+The full decoder allowance is 5,502,928,053 ticks, including input acquisition. Adding 2,197 for initialization, calls and reporting gives 5,502,930,250. This number is a worst-case allowance in the source semantics. It is not a measurement of parsing on the winning block.
+
+\chapterpage{06 \quad DYNAMIC COSTS}{Counting the work of one block}
+The trace observer follows the actual source evaluator. Its depth parameter limits observation and never changes the guest clock. At sufficient depth the number of events is exactly $k$. Each call entry, loop iteration or explicit tick is assigned to one phase using the call stack.
+
+\tbl{ll}
+Phase & What the observer attributes to it\\ \midrule
+Startup & Initialization and any unclassified outer work\\
+Decode & Host input and SSZ decoding\\
+Hash tree & Request hash-tree root, including its callees\\
+Check block & Stateless verification outside the block executor\\
+Finalize block & Residual block work including withdrawals and state root\\
+System transaction & Unchecked system transactions and general requests\\
+Read transaction & Transaction decoding inside the executor\\
+Apply transaction & Transaction validation, EVM execution and callees\\
+Report & Result serialization and output writes\\
+\finishtab
+\capline{Table 5.}{\code{Profile.conservation} and \code{TracePeak.single_observation}. An inner call can refine the enclosing block phase. Arithmetic within a transaction stays charged to that transaction.}
+
+If $s_j$ denotes the tick count of phase $j$ on one execution, then $\sum_j s_j=k$. Adding the nine separate maxima can overestimate the maximum of this sum by up to a factor of nine. Keeping all measurements on the same input preserves their dependence. The attributed \emph{upper bound} on target steps is $5\,186\,101+\sum_j5\,072\,256s_j$.
+
+\topic{An independent way to charge loops}
+\pic{.95}{fees}
+\capline{Figure 4.}{Seven leading per-turn charges. The table excludes nested loop iterations, which receive their own charges. Large coefficients alone say nothing about how many turns execute.}
+
+\code{Billed.source} checks a histogram covering 156 loop-owning procedures. If $a$ and $b$ bound the whole-run turns of \code{run_frames} and \code{execute_block}, and $c$ bounds each other owner's total individually, then
+\[
+  k\leq 1\,374\,869+1\,367\,253a+233\,505b+87\,783c.
+\]
+Of 252 loop sites, 192 have a recognized unit-step counter and 15 more admit a guarded stride rule. The observer retains individual charges at the 45 remaining sites and when a guard fails. Repeated invocation counts remain to be bounded.
+
+\chapterpage{07 \quad EXPERIMENT}{Where the measured time goes}
+The earlier 7,200-second search logged 34,045 trials. Direct execution of translated RV64 blocks reached 2,100,523,442,801 steps for acceptance and 1,969,240,836,715 for rejection. Guarded reuse of repeated scalar traces raised the observed maxima to the values on page 1. The checks include data read before writes and branch operands. These figures remain empirical.
+\pic{1}{phases}
+\capline{Figure 5.}{Share of measured target steps in selected controls. The benchmark uses its own native phase labels. These rows are distinct from the formal source partition on page 6.}
+
+On the largest acceptance, 32,175 G2 point--scalar pairs were spread across 198 calls. Precompiles consumed 8,800,023,096,918 steps. The inclusive cost of \code{bls_fp_mul} was 92.73\% of the entire run. Its callee \code{mul64x64} alone accounted for 48.60\%. Those shares overlap. The largest rejection took another 54 steps.
+\pic{.93}{scatter}
+\capline{Figure 6.}{Seventeen paired source and target observations. Some markers coincide. Observed ratios range from 21.1 to 414.5 steps per tick. The horizontal line gives the scale of a different, much larger input.}
+
+A single signed G2 call took 2,538,503 source ticks and 282,254,905 target steps. At that clock $P$ permits 12,875,942,258,869 steps, already above the largest benchmark result. To come within ten times the observed peak using $P$ alone requires $b\leq17\,373\,295$ ticks. The fixed allowance on page 5 alone maps to more than 3,167 times the observed peak.
+
+\aside{A tighter near-experimental bound needs local conversion rates. Count field operations and charge their compiled paths directly, with separate bounds for decoding, hash trees, signatures and state work.}
+
+\chapterpage{08 \quad REMAINING OBLIGATIONS}{What would establish a new record?}
+\topic{The shortest route through the source proof}
+Let $H$ and $V$ denote the actual clock drops for the calls to the request hash-tree root and stateless verification from the entry procedure. They include the corresponding call entries. Verification includes the attempt machinery. They are disjoint, with $H+V\leq k-1$. The top-level proof gives
+\[
+ k\leq5\,502\,930\,250+H+V.
+\]
+It suffices to prove a single inequality on the same qualifying run,
+\[
+ \boxed{H+V\leq935\,062\,886\,854\,843\,829\,480\,161\,543\,967.}
+\]
+\code{SlimScore.joint_sufficient} then gives $\Kref-2\,929\,243$. This premise is open. If both calls spend zero ticks, the proved ceiling is 27,912,270,983,330,101 steps. No assertion is made that every rejection lies in that class.
+
+\topic{What a counterexample would require}
+\code{NumericWitness} and \code{CompleteInputs} sharpen the question. If a qualifying input needs at least $\Kref$ steps, a representative with that behaviour must satisfy \emph{all} the following conditions on one run.
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item $H+V$ exceeds the boxed threshold. At least one phase uses over\\ $103\,895\,876\,317\,204\,869\,942\,851\,608\,246$ source ticks.
+\item The run contains more than $683\,898\,946\,906\,566\,545\,829\,969$ loop turns.
+\item At least one procedure accumulates more than $553\,769\,725\,967\,473\,593\,762\,699$ turns, including nested and repeated invocations owned by that procedure.
+\end{itemize}
+Restrict to the full representatives satisfying those tests. A certificate below $\Kref$ exists exactly when every such qualifying input avoids timeout at $\Kref-1$. This equivalence uses the fixed theorem and the proved matching halt. Excluding the inputs outright would suffice.
+
+\topic{What to prove next}
+First bound repeated frame dispatch and block processing by invariants that survive exceptional paths. Then price each invocation of the two Merkle loops using the list sizes established by decoding. Include witness bytes and system transactions explicitly. The declared gas field alone does not account for them.
+
+For the hot path, \code{Msm.msm_loop_budget} bounds the G2 pair loop by $4\,934\,253n$ source ticks from index zero with the specified installed code and counter state, $n<2^{63}$. The final encoding, inversion loop, total number of pairs and cost outside that loop need separate proofs. In particular, $11\,790n\leq380\,000\,000$ is a proposed workload constraint, not an invariant established here.
+
+\capline{Lower-bound experiments.}{\code{RecordProof.exact_steps} requires a qualifying source witness and adjacent target timeout and completion checks. The two benchmark leaders have not been independently certified this way.}
+
+\chapterpage{09 \quad NATIVE PATHS}{A local estimate within 0.0014\%}
+The largest acceptance suggests a concrete alternative to pricing every source tick uniformly. For the specific field-multiplication routine, Rocq checks the ordinary return paths against the bytes of the ROM. The theorem permits calls to the 64-bit product and field subtraction helpers, for which the corresponding ceilings are 61 and 46 steps. The resulting limit is 8,381 target steps per ordinary return.
+
+\tbl{lr}
+Quantity on the largest observed acceptance & Value\\ \midrule
+Measured \code{bls_fp_mul} calls & 975,026,448\\
+Measured inclusive steps & 8,171,583,068,892\\
+Mean steps per call & 8,380.8835\\
+Calls multiplied by 8,381 & 8,171,696,660,688\\
+Difference & 113,591,796\\
+Measured steps outside those calls & 640,597,854,399\\
+\finishtab
+\capline{Table 6.}{The 0.00139\% difference is relative to the measured inclusive cost of this routine. The call count is empirical. \code{Slice.field_upper} assumes the specified \code{Returns} relation, which excludes abnormal exits.}
+
+\topic{Reusing an exit allowance}
+A loop ceiling that pays the entire suffix at each restart can overcharge by orders of magnitude. The auxiliary study assigns a nonnegative amount to each instruction. For a transfer from $u$ to $v$ it charges the positive part of $1+P_v-\max(1,r_u)$, where $P_v$ is the remaining allowance at the destination and $r_u$ is a proved lower bound on the allowance at the origin. Here $P_v$ is local to the code region. The proof sums these differences along the path.
+
+\tbl{lrrr}
+Procedure & Origin offset & Old charge & Revised charge\\ \midrule
+\code{memcpy} & 6,400 & 42 & 17\\
+\code{g2_mul} & 803,140 & 640,743 & 640,743\\
+\code{process_transaction} & 952,620 & 52,621,505 & 21\\
+\code{execute_block} & 970,540 & 210,483,592 & 52,940,124\\
+\code{run_attempt} & 975,844 & 315,718,831 & 8\\
+\finishtab
+\capline{Table 7.}{Offsets count bytes from the native code base. The charges concern a single specified backward edge each. Of 507 candidate edges, 106 improve. A second edge in \code{run_attempt} still carries the full 315,718,831.}
+
+\topic{How much has been connected to the evaluator?}
+\code{Executed.executed_budget} proves a cost inequality and the corresponding clock shift for a structured trace of machine steps. \code{Inventory.bounded_events} checks a table of edge charges for paths satisfying the given relation. The proof still needs to show which traces occur, including return targets, memory contents at instruction fetch, exceptional exits and how often the charged edges execute.
+
+\aside{The multiplication result changes the priority for this routine. Its ordinary path has little remaining slack on the measured run. The larger gain would come from proving a limit on the number of calls and accounting for the remaining work separately.}
+
+\chapterpage{10 \quad REPRODUCIBILITY}{What was checked}
+The proof window ran from 01:59:45 to 09:59:45 UTC on 14 December 2026. A monotonic timer measured 28,800 seconds. Setup, final packaging and this report are outside that window. The shared Linux cgroup limited research processes to 9,499,996,160 bytes with swap disabled. Peak recorded usage was 9,328,967,680 bytes, with zero cgroup out-of-memory events.
+
+\topic{Replay inventory}
+\tbl{lrrr}
+Proof group & New modules & Time & Peak RSS (GiB)\\ \midrule
+End-to-end compiler and least bound & 208 & 1 h 58 min 40 s & 6.78\\
+Source budgets and G2 arithmetic & 85 & 2 min 15 s & 0.43\\
+Exact source traces & 8 & 2 min 03 s & 0.41\\
+Machine-state cover & 19 & 16 min 04 s & 0.31\\
+Incremental pricing and reductions & 66 & 2 min 29 s & 2.86\\
+Bootstrap interval and lower bounds & 2 & 1 min 33 s & 2.82\\
+Sensitivity to the measured peak & 1 & 1 min 31 s & 2.80\\
+Auxiliary native path studies & 149 & Six checks & See logs\\
+Total unique modules & 538 & &\\
+\finishtab
+\capline{Table 8.}{Local Rocq 9.3.0, OCaml 5.5.2, Dune 3.24.2. Timings are for replay, excluding compilation. Checks overlapped. Each row counts new modules after taking the union of prior groups.}
+
+The 208-module main check recursed through all dependencies. Three incremental checks used \code{-norec} for 69 additional modules. Six more checks replayed 151 native-path modules, two shared with the core. The dependency audit checks coverage across all groups. The union includes 69,042 source lines. The archive includes checksums, compressed logs, an import audit and rebuild commands. The kernel replay used the bytecode compiler for VM reductions.
+
+\topic{Trust boundary}
+This is a local development result. The full import summary includes five classical logical foundations and \code{Extensionality_Ensembles} from the standard library. That summary covers imported libraries and does not by itself establish which axioms a particular certificate uses. Yukon allows five named foundations, requires the sealed toolchain, and accepts a finite decimal $K<10^{295}$. The official verifier was not run. No score was submitted.
+
+\topic{Sources and artifacts}
+The \repo{theories/InitE/Challenge.v}{Rocq statement}, \repo{docs/SUBMISSIONS.md}{submission rules} and \repo{theories/InitE/Observations.v}{outcomes} are pinned at \code{fd1d3acc}. The \href{https://github.com/flamingoponderado/galette/tree/52220d8e7efa464a0fa04c8511593c907652905f}{Galette revision} is \code{52220d8e}. The 1,028,080-byte ROM has SHA-256\\
+{\small\code{2ce35ede086b882d8ab68c4b1a1486919a5f4e475cffeaf43b0a85c59f78ce6d}.}
+
+The \href{https://github.com/Layr-Labs/evm.fast/blob/57f46429795fdf9b714fe5257be49b057829b1c9/submission/Solution.lean}{Lean solution} is at \code{57f46429}. The \href{\leanapi}{Lean} and \href{\rocqapi}{Rocq} benchmark records use four trailing digits for verification minutes. See \code{README.md} for theorem names, the journal, scripts and exact replay instructions.
+\end{document}

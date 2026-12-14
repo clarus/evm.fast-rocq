@@ -1,0 +1,14 @@
+Imports outside verified library set set()
+exact 208 later objects 0
+tighter 94 later objects 0
+trace 72 later objects 0
+counted 22 later objects 0
+extra 373 later objects 0
+boot 362 later objects 0
+projection 361 later objects 0
+piece0 52 later objects 0
+piece1 52 later objects 0
+piece2 22 later objects 0
+piece3 22 later objects 0
+piece4 22 later objects 0
+piece5 151 later objects 0

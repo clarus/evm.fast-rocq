@@ -1,0 +1,16 @@
+*.vo
+*.glob
+*.vok
+*.vos
+.*.aux
+.lia.cache
+.nia.cache
+__pycache__/
+*.aux
+*.out
+*.log
+scratch/
+checks/
+logs/
+pending/
+cache/

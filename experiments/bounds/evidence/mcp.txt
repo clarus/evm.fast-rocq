@@ -1,0 +1,15 @@
+opened /home/fedora/Ethereum/evm.fast-rocq/experiments/bounds/proof/Edges.v — proving nfetch_set.
+goals: 1
+1 goal
+  
+  a : option TransferControl
+  s : riscv_state
+  ============================
+  NextFetch (writeNextFetch a s) = a
+PROOF COMPLETE. The finished proof script (insert it after the theorem statement in your file):
+Proof.
+unfold NextFetch,writeNextFetch; cbn [riscv_state_c_NextFetch_fupd riscv_state_c_NextFetch riscv_state_procID].
+unfold update.
+rewrite (proj2 (bool_decide_spec _) eq_refl).
+reflexivity.
+Qed.

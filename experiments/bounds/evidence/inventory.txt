@@ -1,0 +1,17 @@
+Gate, modules, newly covered, elapsed, peak KiB
+exact 208 208 1:58:40 7114004
+tighter 94 85 2:15.42 449544
+trace 72 8 2:03.19 428620
+counted 22 19 16:03.71 327604
+extra 66 66 2:29.43 2998656
+boot 2 2 1:33.10 2957396
+projection 1 1 1:30.83 2937304
+piece0 45 45 1:41.95 1036688
+piece1 45 45 2:12.18 1045776
+piece2 15 15 1:15.90 1062448
+piece3 15 15 1:25.55 1065008
+piece4 15 15 1:23.84 1069128
+piece5 16 14 0:36.10 1143776
+Sources match. All 389 core and 149 auxiliary modules covered.
+Source lines 69042
+Coverage test only. Use rebuild.py check for a fresh kernel replay.

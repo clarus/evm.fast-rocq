@@ -1,0 +1,14 @@
+__pycache__/
+blocks.S
+blocks.o
+blocks.tsv
+io.tsv
+layout.tsv
+/run
+/reuse
+/pair
+report.aux
+report.out
+report.log
+report.toc
+report.xdv

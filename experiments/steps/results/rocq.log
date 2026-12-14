@@ -1,0 +1,5 @@
+The Rocq Prover, version 9.3.0
+compiled with OCaml 5.5.2
+8225fb187c9d654125be7fd5bc5bc2b21b5ff1a3712640c002538907bf24a7e6  CountBounds.v
+23540184234981b6c327b3a51efa50d1e4af0f21a613b7e05f2b961e7cef583e  CountBounds.vo
+CountBounds passed rocq check

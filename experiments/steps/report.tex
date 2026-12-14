@@ -1,0 +1,443 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{142E43}
+\definecolor{muted}{HTML}{455F73}
+\definecolor{teal}{HTML}{007B76}
+\definecolor{orange}{HTML}{AD451F}
+\definecolor{pale}{HTML}{EDF5F4}
+\definecolor{rulegray}{HTML}{C8D6DE}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={Where the RISC-V steps go | evm.fast Rocq},pdfauthor={evm.fast measurement study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@study{
+  \def\@oddhead{\small\sffamily\color{muted}\textbf{evm.fast}\enspace / \enspace Rocq software guest\hfil Target step study\enspace / \enspace 14 December 2026}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{muted}ROM \texttt{2ce35ede086b}\enspace / \enspace Measurements and conditional bounds\hfil\textbf{\thepage}\enspace / \enspace 9}
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{study}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\chapterpage}[2]{\clearpage\eyebrow{#1}\titleline{#2}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nobreak}
+\newcommand{\capline}[2]{\par{\small\color{muted}\sffamily\textbf{#1}\enspace #2\par}}
+\newcommand{\aside}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\pic}[2]{\par\noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par}
+\newcommand{\tbl}[1]{\par\begingroup\small\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\finishtab}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\repo}[2]{\href{https://github.com/Layr-Labs/evm.fast-rocq/blob/fd1d3acc20516a573332e3872d4667f51494fb53/#1}{#2}}
+\newcommand{\guest}[2]{\repo{source/stateless-pancaketh/Guest/guest-software.pp.pnk\#L#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\color{ink}
+\eyebrow{01 \quad EMPIRICAL RESULTS}
+\titleline{Where the RISC-V steps go}
+{\sffamily\large\color{muted}A two-hour search for expensive inputs to the evm.fast Rocq guest\par}
+
+\aside{\begin{minipage}[t]{.49\linewidth}
+{\sffamily\bfseries\small\color{teal}ACCEPTED BLOCK\par}\vspace{4pt}
+{\sffamily\bfseries\fontsize{18}{22}\selectfont 8,812,180,923,291}\par
+{\small target steps}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+{\sffamily\bfseries\small\color{orange}LATE REJECTION\par}\vspace{4pt}
+{\sffamily\bfseries\fontsize{18}{22}\selectfont 8,812,180,923,345}\par
+{\small target steps}
+\end{minipage}}
+
+\textbf{Abstract.} We held Galette and the submitted ROM fixed and varied stateless inputs.
+The largest observed acceptance used twelve signed transactions and six system calls to
+process 32,175 point--scalar pairs in the software BLS12-381 G2 precompile.
+A change to the supplied block access list preserved the expensive work and produced a
+rejection 54 steps later. The accepted case took 111.88 times the steps of the largest
+accepted published fixture. Its parent state was constructed for this experiment.
+We make no claim about reachability on Ethereum mainnet.
+
+\pic{.99}{frontier}
+\capline{Figure 1.}{Best completed count in each search stream, on a logarithmic scale.
+Direct runs execute every basic block. The follow-up stream also uses guarded trace reuse.
+Dots indicate new records. The vertical scale starts at 100 million steps.}
+
+\topic{What to bound first}
+\textbf{Field arithmetic.} One function, \code{bls_fp_mul}, accounts for 92.73\% of the
+largest accepted trace when its callees are included. Its two ordinary compiled paths
+take 8,376 and 8,381 steps. Bounding how often it is called captures much of the cost.
+
+\textbf{The rest of the block.} Separate tests isolate 116.20 billion steps before a
+transaction can execute, and 3.53 billion in signature recovery for 512 simple transactions.
+A useful bound needs terms for work that the block gas-used field omits.
+
+\textbf{Implication for Galette.} Keep the compiler fixed for the first bound.
+Proving how much field arithmetic the guest can request would constrain 92.73\%
+of the measured leader. Compiler work can then target a specific term if that term
+still determines the certified maximum.
+
+\textbf{Evidence level.} The large counts come from a measured execution model.
+The included Rocq file checks four arithmetic implications. Proving a finite challenge
+bound still requires a semantic argument covering all eligible inputs and all residual work.
+The submitted claim remains \code{infinity}.
+
+\chapterpage{02 \quad EXPERIMENT}{What the challenge counts}
+The \repo{theories/InitE/Challenge.v}{Rocq certificate} quantifies over input blobs with
+a declared gas limit at most 200,000,000. For each terminating, covered source outcome
+and event trace, a finite claim $K$ must supply a matching target halt within $K$ steps.
+For a fixed ROM a useful expression for the goal is
+\[
+  K_*=\sup_{(x,o,e)\in\mathcal D}\ \min\{t:\operatorname{matchingExecutionAt}(x,o,e,t)\}.
+\]
+Here $\mathcal D$ includes the gas, source termination and coverage premises.
+An absent matching halt prevents a finite certificate. Host time controls the search
+budget. The measured unit is the target evaluator step.
+
+\topic{Admission and outcome rules}
+The \repo{theories/Guest/GasLimit.v}{gas reader} follows two offsets with zero for
+missing bytes, even when decoding will fail. We apply that reader before ranking.
+The experiment uses the 128 MiB input window with room for its framing. The statement
+itself adds no input-size premise.
+
+The \repo{theories/InitE/Observations.v}{observation rules} require a normal halt and
+output byte 32 equal to one for acceptance. Source and target must then agree on all
+65,536 bytes. For a covered rejection the target must also be covered and reject.
+Resource exhaustion and failed traps with configuration lengths 1, 6 or 7 are outside
+coverage. All ranked measurements here ended by normal halt. For inputs without a
+source replay, these class labels describe the observed target and remain conditional
+on the source premises.
+
+\topic{Two hours on a single clock}
+The main process used six workers, seed 20261214 and a monotonic 7,200-second
+deadline. The recorded interval ran from 23:30:20 UTC on 13 December to 01:30:20 UTC
+on 14 December 2026. Setup and the final audit were outside it. Concurrent follow-ups
+shared the deadline. The measured duration was 7,200.0008 seconds.
+The host was an Intel Xeon E3-1270 v6 with eight logical CPUs running Linux.
+
+The main queue mixed a shuffled fixture sweep with size controls, changes to
+high-cost witnesses and local refinements of count and width. We added focused
+experiments as the profiles suggested them. Scheduling and the choice of follow-ups
+make these selected examples unsuitable for estimating the frequency of costly blocks.
+
+\tbl{lrrr}
+Logged outcome & Main sweep & Follow-ups & Total\\ \midrule
+Accepted & 26,891 & 40 & 26,931\\
+Rejected, covered classification & 5,887 & 5 & 5,892\\
+Over gas limit & 1,170 & 0 & 1,170\\
+Excluded trap 1 & 52 & 0 & 52\\ \midrule
+All logged trials & 34,000 & 45 & 34,045\\
+\finishtab
+\capline{Table 1.}{The 32,823 ranked rows represent 22,331 distinct accepted and
+5,835 distinct rejected blob digests. Six in-flight jobs at the deadline contribute
+no result. Repeated fixtures keep their original row weight.}
+
+A shared cgroup capped benchmark work at 9,499,996,160 bytes with swap disabled.
+Its peak including file cache was 8,300,777,472 bytes. There were no out-of-memory
+events. The runner reserves the guest's 29 GiB address range sparsely and commits
+physical pages on demand.
+
+\chapterpage{03 \quad PUBLISHED FIXTURES}{The empirical starting point}
+We converted all 33,614 rows of the Ethereum
+\href{https://github.com/ethereum/execution-specs/releases/tag/tests-zkevm@v21.0.1}{tests-zkevm v21.0.1}
+stateless suite with the pinned
+\href{https://github.com/Verified-zkEVM/evm-asm/blob/7e65e4d024718f704226cd795f3d03d4e9aafe13/scripts/eest-stateless-to-input.py}{EEST converter}.
+All 32,444 rows within the gas limit matched the fixture's 43-byte output prefix.
+This checks the supplied result fields. Separate full-output tests appear on page 9.
+
+\tbl{lrrrr}
+Outcome & Rows & Median & 99th percentile & Maximum\\ \midrule
+Accepted & 26,767 & 11,739,851 & 2,291,839,328 & 78,766,735,003\\
+Rejected & 5,677 & 1,222,605 & 52,737,898 & 540,854,326\\
+\finishtab
+\capline{Table 2.}{Nearest-rank quantiles of target steps, with repeated rows retained.
+The two classes contain 22,169 and 5,629 distinct blobs, respectively.}
+
+\pic{.99}{fixtures}
+\capline{Figure 2.}{The 25,540 accepted fixtures with positive gas used.
+Both axes are logarithmic. Each point is colored by the phase taking more than half
+of its steps, if either highlighted phase does. The 1,227 zero-gas acceptances are omitted.}
+
+\topic{Two very different maxima}
+The accepted leader, fixture \textbf{29895}, is an Amsterdam G2 multi-scalar
+multiplication discount test. It used 14,407,433 gas. Software precompiles took
+78,753,754,105 steps, or 99.98\% of the total. Its section profile singled out this operation for the next experiments.
+
+The rejected leader, fixture \textbf{30}, tests rollback of a block state budget.
+Signature work used 527,885,195 of 540,854,326 steps. Both winning fixture blobs are
+archived. The row indices refer to the converter's ordered manifest.
+
+\aside{\textbf{Search decision.} We varied the scalar bits, the work per call, the
+number of calls, the state that supplies their code and the witness independently.
+This exposed costs that a sweep of transaction gas alone would have missed.}
+
+\chapterpage{04 \quad CONSTRUCTED BLOCKS}{How the largest pair was built}
+The pinned \guest{16194}{block executor} invokes two unchecked system transactions
+before user transactions and four checked ones later. The \guest{15697}{system-call code}
+provides 30 million regular gas to each. In the zero-user controls the block gas-used
+field remained zero. These calls therefore need a separate term in the cost inequality.
+
+We rebuilt a parent trie from synthetic accounts at the six system addresses. Their
+programs copy one G2 point from fixture 29578, attach a scalar of 256 one-bits,
+expand that buffer by memory copies and reuse it across calls to precompile
+\code{0x0e}. The normal transactions use locally signed legacy test data. State and
+transaction tries, receipts, block access lists and the header hash are recomputed
+for each design. No transactions were sent to a network.
+
+\tbl{lrrr}
+Constructed family & Pairs & Input bytes & Accepted steps\\ \midrule
+Six system calls, each stopping & 0 & 2,434 & 1,293,749\\
+One system call, one full scalar & 1 & 2,779 & 274,898,476\\
+Six calls of 2,416 pairs & 14,496 & 2,879 & 3,964,736,422,974\\
+Add 12 user transactions & 30,912 & 5,116 & 8,454,687,854,888\\
+Reuse buffers, small witness & 32,180 & 6,167 & 8,801,489,533,112\\
+Reuse buffers, large witness & 32,175 & 126,966,047 & 8,812,180,923,291\\
+\finishtab
+\capline{Table 3a.}{Completed executions. The final two rows use different call schedules.
+With 2,417 pairs on the first unchecked system call, the inner call failed and the
+block still passed in 3,041,925 steps. We therefore also check actual multiplication counts.}
+
+\topic{The winning schedule}
+Each system program makes 17 calls with lengths $14\times151$, $2\times150$ and 127.
+Nine transactions call with $3\times184$, $4\times183$ and 127. The other three use
+$2\times184$, $5\times183$ and 127. Thus 198 calls process 15,246 system and
+16,929 user pairs. The final short call leaves room for the gas forwarding rule.
+Regular user gas used is 199,970,082. The guest charges 11,790 gas per pair for
+these batch sizes. The witness adds 460,000 repeated 272-byte code entries.
+
+\tbl{lrlr}
+Phase & Steps & Phase & Steps\\ \midrule
+Precompiles & 8,800,023,096,918 & EVM outside precompiles & 9,318,675\\
+Witness & 11,887,629,010 & Transaction handling & 1,311,544\\
+Input copy & 142,836,885 & Request root & 1,221,042\\
+Signature work & 81,047,383 & Finalization & 1,000,744\\
+SSZ decoding & 33,127,346 & Other checks and runtime & 333,744\\
+\finishtab
+\capline{Table 3b.}{The accepted leader, partitioned without double counting.
+Precompiles take 99.862\%. The large witness compensates for five fewer pairs,
+with a net gain of 10,691,390,179 steps over the small-witness row.}
+
+\topic{Why the rejection costs 54 more steps}
+The second input changes the last byte of the supplied access list and recomputes
+the header commitment. Execution reaches the final comparison and raises
+\guest{16284}{block error 118}. The error path visits a runtime stub for 81 steps.
+Other code saves 27 steps on net. The two profiles agree on precompiles, signatures,
+witness processing and opcode counts. Earlier failures are poor models of this case.
+\chapterpage{05 \quad BLOCK COSTS}{What happens before the EVM runs}
+The decoder, the request hash and the witness database scale with different input
+features. In fixture 818 the entire block costs 2,349,925 steps. Keeping its payload
+fixed and adding the winning witness pattern gives 12,074,820,490 steps. The witness
+phase alone takes 11,896,738,109. This independent control closely reproduces the
+11,887,629,010 witness steps of the largest accepted input.
+
+\pic{1}{boundaries}
+\capline{Figure 3.}{Phase costs for 8,192 elements at each sampled width.
+The left experiment varies synthetic transaction bytes. The right appends code
+entries to fixture 818. Bars are separate samples. A width of 33 crosses a 32-byte
+chunk boundary, and 136 crosses a Keccak rate boundary including padding.}
+
+\topic{Predicting the number of SHA-256 calls}
+The guest's \guest{3585}{progressive Merkle routine} takes successive groups of
+capacity $4^i$, starting at $i=0$. For a nonempty group containing $c_i$ chunks,
+put $d_i=\lceil\log_2 c_i\rceil$. Padding the local tree takes $2^{d_i}-1$ pair
+hashes, lifting to the target depth takes $2i-d_i$, and folding its root takes one.
+Define $P(0)=0$ and $P(m)=\sum_i(2^{d_i}+2i-d_i)$ over the occupied groups.
+For $n$ equal transactions of width $w$, the extra pair hashes over an empty list are
+\[
+  \Delta H=n\left(P(\lceil w/32\rceil)+1\right)+P(n).
+\]
+The inner one mixes in the byte length. The outer length mix is already in the
+baseline. All 112 small checks agreed. Each \code{sha256_pair} normal return takes
+7,474 target steps. At 33 bytes the inner term rises from two to five hashes per item.
+
+\topic{A one-element change moves the result outside coverage}
+After $1+4+\cdots+4^{10}=1,398,101$ roots, the next group passes $2^{20}$ roots at
+$n=2,446,678$. Its temporary buffer then doubles from 32 to 64 MiB. For 33-byte
+items, the blob, slice descriptors and transaction roots alone use at least
+$(37+16+32)n$ bytes. Adding that buffer lifts the minimum to 275,076,494 bytes,
+above the guest's 240 MiB allocation arena.
+
+\tbl{lrrr}
+Transactions & Outcome & Request-root steps & Total steps\\ \midrule
+2,446,677 & Halt, rejected & 115,964,941,313 & 116,203,875,166\\
+2,446,678 & Trap 1, excluded & 108,042,577,620 & 108,281,510,201\\
+\finishtab
+\capline{Table 4.}{Two measured inputs with the same width. The first spends 99.79\%
+of its count hashing the request. Parsing alone accounts for 137,019,011 steps.
+The formula predicts 14,680,064 additional pair hashes in the completed case.}
+
+\chapterpage{06 \quad TRANSACTIONS AND OPCODES}{Separate dispatch from execution}
+We ran blocks containing 1 to 512 signed test transactions against a program containing only
+\code{STOP}. Each cost 15,000 gas in this guest. At 512 transactions the block
+took 3,652,348,149 target steps. Signature recovery accounted for 96.58\%.
+The average increase from one to 512 was about 7.13 million steps per additional
+transaction. Operand choices and state access can change this rate.
+
+\tbl{rrrrr}
+Transactions & Signature & Tx handling & Finalization & Total\\ \midrule
+1 & 6,981,636 & 345,015 & 271,384 & 8,731,250\\
+4 & 27,630,014 & 604,668 & 507,726 & 30,143,926\\
+256 & 1,761,907,358 & 23,646,445 & 16,348,050 & 1,823,842,715\\
+512 & 3,527,289,021 & 49,428,842 & 32,946,872 & 3,652,348,149\\
+\finishtab
+\capline{Table 5.}{Selected disjoint buckets. Totals also include request hashing,
+initialization, witness, EVM and other block work. Every row was accepted.}
+
+\pic{.93}{opcodes}
+\capline{Figure 4.}{Mean steps for 64 dispatches of the named instruction. Squares
+show the dispatcher body. Circles include called code. Text labels round to the
+nearest step. Orange marks costs above 8,000. Keccak labels give the input byte count.}
+
+The probes push known operands and clear their results. A final exceptional halt
+makes transaction gas and receipt status identical across probes. The block itself
+is accepted. Operand setup and that final halt are outside the measured dispatch.
+For \code{EXP} with base 3, changing the exponent from 255 to $2^{256}-1$ raises
+the mean from 5,487 to 395,509 steps. Dispatch itself takes 60 in both cases.
+A model indexed only by opcode would lose a factor of about 72 here.
+
+\topic{Scalar bits matter in the precompile too}
+With one point and one active system program, the precompile phase took 114,638,369
+steps for scalar zero, 229,118,446 for the published scalar and 273,526,382 for
+$2^{256}-1$. The last case pays for a point addition at every set bit.
+
+\chapterpage{07 \quad COMPILATION AND ATTRIBUTION}{Following a cost through Galette}
+The two axes of the analysis answer different questions. Execution phases allocate
+the target steps to the work being done. Compilation maps a source function to the
+actual code that carries out the work. Adding the two views would count the same
+instructions twice.
+
+\pic{.99}{mix}
+\capline{Figure 5.}{Share of target steps in disjoint phases, in percent. A dot
+means below 0.05\%. Setup groups bootstrap, runtime, copy and output. Tx denotes
+transaction processing outside the more specific buckets. The two 8,192-item rows
+are a transaction list and an extended code witness, respectively.}
+
+\topic{Compilation changes the unit of account}
+Galette simplifies Pancake, lowers structures and globals, then passes through
+Crep, Loop and Word. Word optimization, register allocation, Stack, Lab and target
+emission produce the ROM. We used the pinned
+\href{https://github.com/flamingoponderado/galette/tree/52220d8e7efa464a0fa04c8511593c907652905f/theories/cakeml/pancake}{compiler revision} and its section positions to link all 813 guest
+functions to RV64 ranges. The layout audit checked 2,945 distinct direct source
+call edges and 15 shared-memory sites. We measured the endpoints of compilation.
+The intermediate representations have no separate dynamic measurements here.
+
+\tbl{lrrr}
+Input & Source ticks & Target steps & Steps/tick\\ \midrule
+Fixture 4370, rejection & 270,321 & 5,715,085 & 21.1\\
+Fixture 818, acceptance & 30,975 & 2,349,925 & 75.9\\
+One signed G2 call & 2,538,503 & 282,254,905 & 111.2\\
+One signed \code{STOP} & 59,896 & 8,731,250 & 145.8\\
+85 one-byte list items & 6,070 & 2,515,912 & 414.5\\
+\finishtab
+\capline{Table 6.}{The extracted source evaluator charges clock decrements at
+semantic events such as calls and loop iterations. The observed conversion ratio
+changes by almost twentyfold even in this small sample.}
+
+\topic{What the target actually executes}
+On the winning acceptance, \code{or} instructions contribute 20.60\%, \code{add}
+10.77\%, \code{sltu} 10.16\%, \code{sd} 9.66\% and \code{ld} 6.16\%.
+The two multiply mnemonics \code{mul} and \code{mulhu} together contribute 6.51\%.
+The \guest{443}{64-bit product helper} splits its inputs into halves and combines
+partial products and carries. It alone executes 70,201,905,733 times, accounting
+for 48.60\% of the trace. Function counts make this cost visible across instructions.
+
+\chapterpage{08 \quad CONDITIONAL BOUNDS}{A first inequality for the hot path}
+\topic{1 \quad Count the compiled field operation}
+Following both normal return paths of \code{bls_fp_mul} in the ROM gives 3,938 or
+3,943 own instructions. Both call \code{mul64x64} 72 times at 61 steps each and
+\code{bls_fp_sub_raw} once at 46 steps. The local audit follows normal continuations,
+assuming no stack or exception exit. For $F$ such field multiplications, their
+inclusive cost $B$ satisfies
+\[
+             8,376F\ \leq\ B\ \leq\ 8,381F.
+\]
+There are 975,026,448 such calls on the winning acceptance. Their cost lies between
+8,166,821,528,448 and 8,171,696,660,688 steps. The measured contribution is
+8,171,583,068,892. The 61-step helper is already inside this term.
+
+\topic{2 \quad Count the field operations in the repeated-point family}
+Let $N$ denote pairs and $C$ successful multi-scalar calls, each of size at least two.
+The \guest{13684}{scalar loop} executes once for the subgroup check and once for the
+supplied scalar. Their bit lengths are 255 and 256 and their Hamming weights
+are 134 and 256. We observed $D=509N+C$ doublings including nested ones,
+$G=388N-2C$ general additions and $E=N+C$ equal-coordinate branches.
+The first addition in each scalar loop copies the point. The subgroup sum ends
+at infinity and the second repeated point in each batch doubles the first.
+
+A quadratic-extension product uses three base field multiplications and a square
+uses two. Expanding the \guest{13575}{double and add routines} gives 29 per doubling,
+40 per general addition and 12 on the equal-coordinate branch before any nested
+doubling. Conversion and curve checks contribute $11N+15C$. Thus, under these
+branch counts,
+\[
+ F=29D+40G+12E+11N+15C=30,304N-24C .
+\]
+This predicts the observed $F$ at $N=32,175$ and $C=198$. The measured counts
+were 16,377,273 doublings and 12,580,227 additions. These are counts of function
+entries. An addition can itself invoke a doubling.
+
+\topic{3 \quad Relax the path assumptions and expose the remainder}
+Charging each addition up to 41 products including any nested doubling yields
+$F\leq30,803N-26C$ if the two loops call at most $509N$ doublings directly
+and at most $391N-C$ additions in total including accumulation. If we also assume
+$11,790N\leq200,000,000+6\cdot30,000,000$, then $N\leq32,230$ and
+\[
+              T=R+B \ \leq\ R+8,320,494,962,890 .
+\]
+\aside{\textbf{The missing term matters.} The accepted leader has
+$R=640,597,854,399$ steps. This is a measurement on one input. A universal proof
+must justify the gross gas premise, the loop and return-path hypotheses and a
+bound on $R$ across the full domain. \code{CountBounds.v} proves the arithmetic
+conditionally. It supplies no challenge certificate.}
+
+\chapterpage{09 \quad METHODS AND LIMITS}{How to reproduce and extend the result}
+\topic{Counting and cross-checks}
+We ran the unchanged 1,028,080-byte ROM at
+\href{https://github.com/Layr-Labs/evm.fast-rocq/tree/fd1d3acc20516a573332e3872d4667f51494fb53}{evm.fast-rocq revision fd1d3acc}.
+The direct engine translates straight-line RV64 blocks to host instructions and
+charges their guest lengths. It counts 23,077 bootstrap steps, shared-memory
+operations and the terminal action. A shadow stack assigns each helper to the
+nearest designated phase. Phase totals, exclusive function counts and the
+instruction histogram reconcile independently on full profiles.
+
+\tbl{lrr}
+Execution method & Largest acceptance & Largest rejection\\ \midrule
+Published fixtures, direct & 78,766,735,003 & 540,854,326\\
+All direct measurements & 2,100,523,442,801 & 1,969,240,836,715\\
+Including guarded trace reuse & 8,812,180,923,291 & 8,812,180,923,345\\
+\finishtab
+\capline{Table 7.}{The two direct leaders were also replayed with trace reuse.
+They matched exactly in total, phases, opcodes and recorded output prefix.}
+
+For repeated \code{g2_mul} calls, the first trace runs through the scalar decoder.
+Every reuse checks the registers and memory bytes read before a write, including
+addresses, branch operands and the return link. The trace contains no host calls.
+On a match the runner installs the recorded writes and adds the recorded counts.
+The winning acceptance recorded 396 traces and reused 63,954, representing 99.08\%
+of its target steps. The rejection matched the same guards. Neither trillion-step
+winner has a complete independent CPU or extracted-source replay.
+
+Thirty calibration profiles matched scalar decoding. Six clock-edge tests passed.
+A separate Unicorn RV64 engine matched 11 controls and both small signed G2 cases.
+The \href{https://github.com/flamingoponderado/rocq-init-e/tree/847c84a8fb8801c4239af160699d955e37102da5/tools/eest-runner}{extracted Pancake runner}
+agreed on all 65,536 bytes for 17 cases. These checks trust extraction and the
+measurement software. Rocq 9.3 compiled and kernel-checked the arithmetic lemmas.
+We did not run the full submission verifier.
+
+\topic{What to prove next}
+First derive the guest's gas, memory and call-count invariants, including exceptional
+returns, nested frames, refunds and the six system calls. Next bound each compiled
+kernel under its calling convention. Charge parsing and hashing directly to sizes
+and tree shapes. Finally maximize the sum under joint constraints, retaining the
+cost of late failures. A sum of isolated measured maxima carries no such guarantee.
+
+\aside{\raggedright\textbf{Reproduction.} In \code{experiments/steps}, build with
+\code{make run reuse pair}.\\[3pt]
+\code{python3 replay.py overall_accepted}\hfill \code{c4a72d0226785fc3}\\
+\code{python3 replay.py overall_rejected}\hfill \code{6ef91c0079ef2180}\\[3pt]
+The right column gives the input SHA-256 prefixes. The README describes the full
+environment, controls, timed rerun and archive layout.}
+\end{document}
